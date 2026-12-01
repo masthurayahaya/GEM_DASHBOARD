@@ -9,7 +9,7 @@
 <p id="error" role="alert"></p>
 <section id="import"><h1>Import results</h1><p class="quiet">Load a worked example, upload a CSV or TSV, or enter rows below.</p>
 <div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
-<div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>CSV or TSV file<input id="file" type="file" accept=".csv,.tsv,text/csv"></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions"></textarea></label><button class="primary foot" id="validate">Validate and continue</button></div></section>
+<div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>CSV or TSV file<input id="file" type="file" accept=".csv,.tsv,text/csv"></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
 <section id="mapping" hidden><h1>Framework and indicator mapping</h1><p class="quiet">Match the imported indicators to the example Green Economy Framework catalogue.</p><div class="panel"><h2>Example indicator catalogue</h2><ul id="catalogue"></ul></div><div class="panel"><h2>Imported indicators</h2><div id="mappings"></div><button class="primary" id="apply">Continue to comparison</button></div></section>
 <section id="compare" hidden><h1>Compare scenarios</h1><p id="question" class="quiet"></p><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label><label>Indicator<select id="indicator"></select></label></div></div>
 <div class="panel"><h2 id="chart-title"></h2><p class="quiet" id="chart-note"></p><div id="bars" class="bars" role="group" aria-labelledby="chart-title"></div><aside id="evidence" class="evidence" aria-live="polite"></aside></div><button class="primary" id="generate">Draft policy summary</button></section>
@@ -33,7 +33,7 @@ const sample = {
 const assumptions = ['Reference policy settings.','Faster utility-scale solar deployment.','A mix of renewable generation technologies.'];
 const fmt = new Intl.NumberFormat('en-MY',{maximumFractionDigits:4});
 const signed = new Intl.NumberFormat('en-MY',{signDisplay:'exceptZero',maximumFractionDigits:4});
-let data = [], mapping = new Map(), reviewed = false, sampleLoaded = false, draftKey = '';
+let data = [], mapping = new Map(), reviewed = false, sampleLoaded = false, draftKey = '', pending = null;
 function node(tag, text, className) {
  const item=document.createElement(tag);
  item.textContent=text;
@@ -53,45 +53,6 @@ function openPage(index, focus=true) {
   heading.tabIndex=-1;
   heading.focus();
  }
-}
-function fields(text, delimiter) {
- const rows=[];
- let row=[], value='', quoted=false;
- for(let i=0;i<text.length;i++) {
-  const char=text[i];
-  if(char==='"') {
-   if(quoted && text[i+1]==='"') {value+='"';i++;}
-   else quoted=!quoted;
-  } else if(!quoted && (char===delimiter || char==='\n' || char==='\r')) {
-   row.push(value.trim());value='';
-   if(char!==delimiter) {
-    if(row.some(Boolean)) rows.push(row);
-    row=[];
-    if(char==='\r' && text[i+1]==='\n') i++;
-   }
-  } else value+=char;
- }
- if(quoted) throw Error('Close the quoted field before importing.');
- row.push(value.trim());
- if(row.some(Boolean)) rows.push(row);
- return rows;
-}
-function parse(text) {
- const body=text.trim().replace(/^\uFEFF/,'');
- const expected=['scenario','year','indicator','unit','value','source','assumptions'];
- const [header,...rows]=fields(body,body.split(/\r?\n/,1)[0].includes('\t')?'\t':',');
- if(!header || header.map(x=>x.toLowerCase()).join(',')!==expected.join(',')) throw Error('Use the seven columns listed above, in order.');
- const seen=new Set();
- const records=rows.map((row,i)=>{
-  const [scenario,year,indicator,unit,value,source,assumptions]=row;
-  if(row.length!==7 || !scenario || !/^\d{4}$/.test(year) || !indicator || !unit || !source || (value!=='' && !Number.isFinite(Number(value)))) throw Error('Check the fields in data row '+(i+1)+'.');
-  const key=JSON.stringify([scenario,year,indicator]);
-  if(seen.has(key)) throw Error('Duplicate scenario, year and indicator in data row '+(i+1)+'.');
-  seen.add(key);
-  return {scenario,year,indicator,unit,value:value===''?null:Number(value),source,assumptions};
- });
- if(new Set(records.map(r=>r.scenario)).size<3) throw Error('Provide at least three scenarios to compare.');
- return records;
 }
 function options(select, choices) {
  select.replaceChildren(...choices.map(([value,label])=>{
@@ -126,6 +87,8 @@ function applyMapping() {
   used.add(select.value);
  }
  const scenarios=[...new Set(data.map(r=>r.scenario))];
+ if(data[0].basis === 'percent_change' && !scenarios.includes(data[0].reference_scenario)) scenarios.unshift(data[0].reference_scenario);
+ if(scenarios.length<3){error('Add at least three scenarios, including the reference, before comparison.');return false;}
  for(const [index,id] of ['baseline','first','second'].entries()){
   const previous=el(id).value;
   options(el(id),scenarios.map(name=>[name,name]));
@@ -139,7 +102,11 @@ function applyMapping() {
  reviewed=true;
  return true;
 }
-function lookup(name,scenario) {return data.find(row=>row.scenario===scenario && row.year===el('year').value && row.indicator===name);}
+function lookup(name,scenario) {
+ const row=data.find(item=>item.scenario===scenario && item.year===el('year').value && item.indicator===name);
+ if(!row && data[0].basis==='percent_change' && scenario===data[0].reference_scenario) return {scenario,indicator:name,year:el('year').value,value:0,unit:'%',source:'Reference scenario',assumptions:'Reference for the reported percentage changes.'};
+ return row;
+}
 function compareRows(name) {return scenarioSet().map(scenario=>lookup(name,scenario));}
 function difference(base,result) {return base?.value!=null && result?.value!=null && base.unit===result.unit ? result.value-base.value:null;}
 function incompatible(name,rows) {
@@ -159,23 +126,23 @@ function renderChart(selected=1) {
  const name=el('indicator').value;
  const scenarios=scenarioSet();
  const rows=compareRows(name);
- const duplicates=new Set(scenarios).size!==3;
- error(duplicates?'Choose three distinct scenarios.':'');
+ const duplicates=new Set(scenarios).size!==3 || (data[0].basis==='percent_change' && scenarios[0]!==data[0].reference_scenario);
+ error(duplicates?'Choose three distinct scenarios and use the reported reference as the baseline for percentage changes.':'');
  el('generate').disabled=duplicates;
  el('question').textContent=question();
  el('chart-title').textContent=el('indicator').selectedOptions[0].textContent+' · '+el('year').value;
- const mismatch=incompatible(name,rows);
- el('chart-note').textContent=mismatch?'Units differ from one another or from the catalogue. Check the sources before comparing.':'Select a scenario to inspect its source and assumptions.';
+ const mismatch=data[0].basis !== 'percent_change' && incompatible(name,rows);
+ el('chart-note').textContent=data[0].basis==='percent_change'?'Percentage change relative to '+data[0].reference_scenario+'. Select a scenario to inspect its source.':mismatch?'Units differ from one another or from the catalogue. Check the sources before comparing.':'Select a scenario to inspect its source and assumptions.';
  const extent=Math.max(1,...rows.map(row=>Math.abs(row?.value??0)));
  el('bars').replaceChildren(...rows.map((record,index)=>{
   const button=node('button','','bar');button.type='button';
   const value=record?.value;
-  const delta=index && !mismatch?difference(rows[0],record):null;
+  const delta=index && !mismatch && data[0].basis!=='percent_change'?difference(rows[0],record):null;
   const caption=value==null?'No data':fmt.format(value)+' '+record.unit+(delta===null?'':' · '+signed.format(delta)+' vs baseline');
   const label=node('span','','bar-label');
   label.append(node('strong',scenarios[index]),node('span',caption));
   button.append(label);
-  if(value!=null && !mismatch) {
+  if(value!=null && !mismatch && data[0].basis!=='percent_change') {
    const track=node('span','','track'),fill=node('span','','fill'+(value<0?' negative':''));
    track.setAttribute('aria-hidden','true');fill.style.width=Math.abs(value)/extent*100+'%';
    track.append(fill);button.append(track);
@@ -192,10 +159,10 @@ function beginSummary() {
   const lines=[question(),year+' — '+scenarios.join(', '),'Findings and evidence gaps'];
   for(const option of el('indicator').options) {
    const rows=compareRows(option.value);
-   const mismatch=incompatible(option.value,rows);
+   const mismatch=data[0].basis !== 'percent_change' && incompatible(option.value,rows);
    const insights=rows.map((record,index)=>{
     if(record?.value==null) return scenarios[index]+': no data';
-    const delta=index && !mismatch?difference(rows[0],record):null;
+    const delta=index && !mismatch && data[0].basis!=='percent_change'?difference(rows[0],record):null;
     return scenarios[index]+': '+fmt.format(record.value)+' '+record.unit+(delta===null?'':' ('+signed.format(delta)+' vs baseline)');
    });
    lines.push(option.textContent+' — '+insights.join(' | ')+(mismatch?' · Check units before comparing.':''));
@@ -219,9 +186,24 @@ el('sample').addEventListener('click',()=>start(Object.entries(sample).flatMap((
 el('file').addEventListener('change',async()=>{
  error();const file=el('file').files[0]; if(!file)return;
  if(file.size>2000000){error('Use a CSV or TSV under 2 MB.');return;}
- try {el('input').value=await file.text();} catch {error('The file could not be read. Paste the rows below.');}
+ try {el('input').value=await file.text();el('input').dispatchEvent(new Event('input'));} catch {error('The file could not be read. Paste the rows below.');}
 });
-el('validate').addEventListener('click',()=>{try {start(parse(el('input').value),false);}catch(e){error(e.message);}});
+el('input').addEventListener('input',()=>{pending=null;el('accept').hidden=true;el('preview').replaceChildren();});
+el('validate').addEventListener('click',async()=>{
+ error(); pending=null; el('accept').hidden=true; el('preview').replaceChildren();
+ try {
+  const response=await fetch('/api/validate-import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:el('input').value})});
+  const result=await response.json();
+  if(!response.ok) throw Error(result.error||'Validation failed.');
+  const preview=el('preview');
+  preview.append(node('h2','Validation preview'),node('p',result.records.length+' valid rows · '+result.errors.length+' errors · '+result.warnings.length+' notices'));
+  for(const message of [...result.errors,...result.warnings]) preview.append(node('p',message));
+  for(const record of result.records.slice(0,10)) preview.append(node('p',record.scenario+' · '+record.year+' · '+record.indicator+' · '+(record.value===null?'No data':record.value+' '+record.unit)+' · '+record.source));
+  if(result.records.length>10) preview.append(node('p','Showing the first 10 valid rows.'));
+  if(!result.errors.length){pending=result.records;el('accept').hidden=false;}
+ } catch(e){error(e.message||'Could not reach validation. Try again.');}
+});
+el('accept').addEventListener('click',()=>{if(pending)start(pending,false);});
 el('apply').addEventListener('click',()=>{if(applyMapping()){openPage(2);renderChart();}});
 el('filters').addEventListener('change',()=>renderChart());
 el('generate').addEventListener('click',beginSummary);
