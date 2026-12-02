@@ -1,0 +1,590 @@
+{
+  "version": "2025-11-10-fifth-draft",
+  "entries": [
+    {
+      "id": "t1-gem-1",
+      "name": "GHG emissions (CO₂eq) by sector",
+      "thrust": "Decarbonize Key Sectors",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t1-gem-2",
+      "name": "Energy intensity of GDP (energy use per GDP)",
+      "thrust": "Decarbonize Key Sectors",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t1-gem-3",
+      "name": "Carbon intensity (CO₂eq per GDP)",
+      "thrust": "Decarbonize Key Sectors",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t1-gem-4",
+      "name": "Energy bill (RM)",
+      "thrust": "Decarbonize Key Sectors",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t1-gem-5",
+      "name": "Renewable energy share",
+      "thrust": "Decarbonize Key Sectors",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t1-additional-1",
+      "name": "Investment in sectoral R&D for decarbonization solutions",
+      "thrust": "Decarbonize Key Sectors",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t1-additional-2",
+      "name": "Public and private sector financial flows toward sectoral decarbonization",
+      "thrust": "Decarbonize Key Sectors",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-gem-1",
+      "name": "Avoided economic losses from climate impacts (RM)",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-gem-2",
+      "name": "Cost of adaptation actions (RM)",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-gem-3",
+      "name": "Percentage of GDP affected by climate disasters (RM)",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-gem-4",
+      "name": "Percentage of population affected by climate disasters (nr. of people)",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-gem-5",
+      "name": "Net GHG emissions or sequestration from adaptation interventions (e.g., emissions from construction of grey infrastructure vs. sequestration from NbS)",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-additional-1",
+      "name": "Climate Risk Index (disaggregated by region/sector) used as input for GEM calibration",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-additional-2",
+      "name": "Number and coverage of state/local adaptation plans developed based on GEM outputs",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-additional-3",
+      "name": "Area equipped for irrigation",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-additional-4",
+      "name": "Coverage of early warning systems and their GEM-modelled effectiveness in reducing impacts",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t2-additional-5",
+      "name": "Progress on Sendai Framework targets, with GEM used to model contributions of specific actions",
+      "thrust": "Strengthen Climate Adaptation & Disaster Resilience",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-gem-1",
+      "name": "Green Jobs Created (by relevant economic activities)",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-gem-2",
+      "name": "Jobs Displaced (by relevant economic activities)",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-gem-3",
+      "name": "Unemployment rate",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-gem-4",
+      "name": "Labour productivity",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-gem-5",
+      "name": "Household disposable income",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-gem-6",
+      "name": "Percentage of population living in poverty",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "GEM",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-additional-1",
+      "name": "Percentage of successful reemployment of job lost",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-additional-2",
+      "name": "Coverage of transition assistance (% of displaced workers receiving support)",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-additional-3",
+      "name": "Income inequality (GINI)",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-additional-4",
+      "name": "Public spending on the just transition measures",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-additional-5",
+      "name": "Number of just transition elements in policies",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t3-additional-6",
+      "name": "Number of SE and IB",
+      "thrust": "Advance Just Transition and Social Development",
+      "type": "Additional",
+      "source": "Annex E, page 161",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-1",
+      "name": "Forest cover (ha)",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-2",
+      "name": "Deforestation rate (ha/a)",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-3",
+      "name": "Reforestation (ha/a)",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-4",
+      "name": "Land-use change emissions (CO₂e)",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-5",
+      "name": "Carbon sequestration (CO₂e)",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-6",
+      "name": "Forest cover as a share of total land (%)",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-7",
+      "name": "Area of terrestrial protected areas (ha)",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-gem-8",
+      "name": "Total water demand",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-additional-1",
+      "name": "Environmental Performance Index",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-additional-2",
+      "name": "Fish catch, total [marine and freshwater]",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-additional-3",
+      "name": "Wildlife Population Trends",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t4-additional-4",
+      "name": "Mineral resources: stocks or reserves of selected minerals",
+      "thrust": "Safeguard Ecosystems and Biodiversity",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-gem-1",
+      "name": "Total Waste Generation",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-gem-2",
+      "name": "Waste Generation per capita",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-gem-3",
+      "name": "Investment needs of CE interventions",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-gem-4",
+      "name": "Value of imports for input materials, and related consequences for consumer prices (e.g., via a reduction in the import share and hence reducing vulnerability to volatile international prices)",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-gem-5",
+      "name": "GDP",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "GEM",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-additional-1",
+      "name": "Total Material Requirement (TMR)",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-additional-2",
+      "name": "Domestic Material Consumption (DMC) per capita",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-additional-3",
+      "name": "Plastic circularity rate and e-waste collection/recycling rates (specific material streams)",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-additional-4",
+      "name": "Food waste reduction levels (as a percentage of total food supply)",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-additional-5",
+      "name": "Percentage of government procurement meeting green/circular criteria",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t5-additional-6",
+      "name": "Number of companies with ERP obligations",
+      "thrust": "Advance Circular Economy & Sustainable Resource Management",
+      "type": "Additional",
+      "source": "Annex E, page 162",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-1",
+      "name": "Real GDP",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-2",
+      "name": "GDP per capita",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-3",
+      "name": "Sectoral Productivity",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-4",
+      "name": "Share of Green Industries in GDP",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-5",
+      "name": "Total employment",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-6",
+      "name": "Unemployment rate",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-7",
+      "name": "Return on Investment (ROI) for Public Spending",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-8",
+      "name": "Available funding for R&D",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-9",
+      "name": "Technology adoption rate",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-gem-10",
+      "name": "Green Investment",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "GEM",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-additional-1",
+      "name": "Level of private sector investment and venture capital (VC) flowing into green tech startups and SMEs",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "Additional",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-additional-2",
+      "name": "Consumer price index",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "Additional",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    },
+    {
+      "id": "t6-additional-3",
+      "name": "Local content levels in domestically produced/deployed green technologies",
+      "thrust": "Advocate for Green Industries and Technologies",
+      "type": "Additional",
+      "source": "Annex E, page 163",
+      "unit": null,
+      "definition": null
+    }
+  ]
+}
