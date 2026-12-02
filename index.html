@@ -62,7 +62,7 @@ function options(select, choices) {
 }
 function start(records, illustrative) {
  if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return;}
- data=records; sampleLoaded=illustrative; reviewed=false; draftKey=''; el('draft').value='';
+ comparison=null; requestVersion++; data=records; sampleLoaded=illustrative; reviewed=false; draftKey=''; el('draft').value='';
  el('dataset-label').textContent=illustrative?'Illustrative sample data':'Imported data · current session';
  const indicators=[...new Set(data.map(r=>r.indicator))];
  mapping=new Map();
@@ -119,41 +119,47 @@ function applyMapping() {
  reviewed=true;
  return true;
 }
-function lookup(name,scenario) {
- const row=data.find(item=>item.scenario===scenario && item.year===el('year').value && item.indicator===name);
- if(!row && data[0].basis==='percent_change' && scenario===data[0].reference_scenario) return {scenario,indicator:name,year:el('year').value,value:0,unit:'%',source:'Reference scenario',assumptions:'Reference for the reported percentage changes.'};
- return row;
+let comparison=null, requestVersion=0;
+async function updateComparison() {
+ const version=++requestVersion;
+ el('generate').disabled=true;
+ try {
+  const records=data.map(r=>({...r,basis:r.basis||'absolute'}));
+  const response=await fetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records,scenarios:scenarioSet(),year:el('year').value,indicators:[...mapping.keys()]})});
+  const result=await response.json();
+  if(version!==requestVersion)return;
+  if(!response.ok)throw Error(result.error||'Comparison failed.');
+  comparison=result;error();renderChart();el('generate').disabled=false;
+ }catch(e){if(version===requestVersion){comparison=null;el('bars').replaceChildren();el('evidence').replaceChildren();error(e.message||'Comparison failed.');}}
 }
-function compareRows(name) {return scenarioSet().map(scenario=>lookup(name,scenario));}
-function difference(base,result) {return base?.value!=null && result?.value!=null && base.unit===result.unit ? result.value-base.value:null;}
-function incompatible(name,rows) {
- return new Set(rows.filter(Boolean).map(row=>row.unit)).size>1;
-}
+function compareResult(name){return comparison.results.find(result=>result.indicator===name);}
 function question() {return sampleLoaded?'How do two renewable energy pathways compare with the baseline?':'How do the selected alternatives compare with the baseline?';}
 function showEvidence(name, index, rows) {
  const record=rows[index];
  const scenario=scenarioSet()[index];
  const label=el('indicator').selectedOptions[0].textContent;
  const val=record?.value==null?'No data':fmt.format(record.value)+' '+record.unit;
- el('evidence').replaceChildren(node('strong',label+' · '+scenario),node('p',val+' · '+el('year').value),node('p',record?'Source: '+record.source+'. '+(record.assumptions||'No assumptions supplied.'):'No observation was supplied for this selection.'));
+ el('evidence').replaceChildren(node('strong',label+' · '+scenario),node('p',val+' · '+el('year').value),node('p',record?.source?'Source: '+record.source+'. '+(record.assumptions||'No assumptions supplied.'):'No observation was supplied for this selection.'));
  for(const [i,button] of [...el('bars').children].entries()) button.setAttribute('aria-pressed',String(i===index));
 }
 function renderChart(selected=1) {
  const name=el('indicator').value;
  const scenarios=scenarioSet();
- const rows=compareRows(name);
+ if(!comparison)return;
+ const result=compareResult(name);
+ const rows=result.rows;
  const duplicates=new Set(scenarios).size!==3 || (data[0].basis==='percent_change' && scenarios[0]!==data[0].reference_scenario);
  error(duplicates?'Choose three distinct scenarios and use the reported reference as the baseline for percentage changes.':'');
  el('generate').disabled=duplicates;
  el('question').textContent=question();
  el('chart-title').textContent=el('indicator').selectedOptions[0].textContent+' · '+el('year').value;
- const mismatch=data[0].basis !== 'percent_change' && incompatible(name,rows);
+ const mismatch=result.incompatible;
  el('chart-note').textContent=data[0].basis==='percent_change'?'Percentage change relative to '+data[0].reference_scenario+'. The centre line is 0%. Select a scenario to inspect its source.':mismatch?'Units differ across the selected results. Check the sources before comparing.':'Select a scenario to inspect its source and assumptions.';
  const extent=Math.max(1,...rows.map(row=>Math.abs(row?.value??0)));
  el('bars').replaceChildren(...rows.map((record,index)=>{
   const button=node('button','','bar');button.type='button';
   const value=record?.value;
-  const delta=index && !mismatch && data[0].basis!=='percent_change'?difference(rows[0],record):null;
+  const delta=comparison.basis==='absolute'?result.differences[index]:null;
   const caption=value==null?'No data':fmt.format(value)+' '+record.unit+(delta===null?'':' · '+signed.format(delta)+' vs baseline');
   const label=node('span','','bar-label');
   label.append(node('strong',scenarios[index]),node('span',caption));
@@ -177,30 +183,47 @@ function renderChart(selected=1) {
  showEvidence(name,selected,rows);
 }
 function beginSummary() {
- const scenarios=scenarioSet(), year=el('year').value;
+ if(!comparison){error('Select a valid comparison first.');return;}
+ const scenarios=comparison.scenarios, year=comparison.year;
  const key=JSON.stringify([scenarios,year,[...mapping].map(([name,select])=>[name,select.value])]);
  if(key!==draftKey) {
-  const lines=[question(),year+' — '+scenarios.join(', '),'Findings and evidence gaps'];
-  for(const option of el('indicator').options) {
-   const rows=compareRows(option.value);
-   const mismatch=data[0].basis !== 'percent_change' && incompatible(option.value,rows);
-   const insights=rows.map((record,index)=>{
-    if(record?.value==null) return scenarios[index]+': no data';
-    const delta=index && !mismatch && data[0].basis!=='percent_change'?difference(rows[0],record):null;
-    return scenarios[index]+': '+fmt.format(record.value)+' '+record.unit+(delta===null?'':' ('+signed.format(delta)+' vs baseline)');
+  const findings=[], caveats=[], labels=new Map([...el('indicator').options].map(option=>[option.value,option.textContent]));
+  for(const item of comparison.results){
+   const label=labels.get(item.indicator), alternatives=item.rows.slice(1);
+   if(mapping.get(item.indicator).value==='')caveats.push(label+' has an unresolved framework mapping.');
+   if(item.incompatible){caveats.push(label+' has incompatible units and needs review.');continue;}
+   const pieces=alternatives.map((row,i)=>{
+    if(row.value===null){caveats.push(label+' has no data for '+scenarios[i+1]+'.');return scenarios[i+1]+' has no data';}
+    const value=fmt.format(Math.abs(row.value));
+    if(comparison.basis==='percent_change')return scenarios[i+1]+(row.value===0?' is unchanged from ': ' is '+value+'% '+(row.value<0?'lower':'higher')+' than ')+scenarios[0];
+    const delta=item.differences[i+1];
+    if(delta===null){caveats.push(label+' has no baseline value.');return scenarios[i+1]+' is '+fmt.format(row.value)+' '+row.unit;}
+    return scenarios[i+1]+' is '+fmt.format(row.value)+' '+row.unit+', '+fmt.format(Math.abs(delta))+' '+row.unit+' '+(delta<0?'below':delta>0?'above':'equal to')+' the baseline';
    });
-   lines.push(option.textContent+' — '+insights.join(' | ')+(mismatch?' · Check units before comparing.':''));
+   findings.push(label+': '+pieces.join('; ')+'.');
   }
-  if(sampleLoaded) lines.push('Trade-off to review: lower emissions alongside higher system energy cost, where shown above.');
-  else lines.push('Trade-offs to review: identify indicators that move in different directions.');
-  const notes=[...new Set([...mapping.keys()].flatMap(name=>compareRows(name).filter(Boolean).map(row=>row.assumptions)).filter(Boolean))];
-  lines.push('Assumptions: '+(notes.join(' ')||'No assumptions supplied.'));
-  el('draft').value=lines.join('\n\n'); draftKey=key;
+  const assumptions=[...new Set(comparison.results.flatMap(item=>item.rows.slice(1).map(row=>row.assumptions)).filter(Boolean))];
+  let recommendation='Review the results alongside the policy priorities and discuss which scenario warrants further assessment.';
+  const emissions=comparison.results.find(item=>item.indicator.toLowerCase()==='total ghg emissions');
+  const energy=comparison.results.find(item=>item.indicator.toLowerCase()==='energy bill');
+  if(comparison.basis==='percent_change' && emissions && energy && !emissions.incompatible && !energy.incompatible && [emissions,energy].every(item=>item.rows.slice(1).every(row=>row.value!==null))){
+   const e=emissions.rows.slice(1).map(row=>row.value), c=energy.rows.slice(1).map(row=>row.value);
+   if(e[0]!==e[1] && c[0]!==c[1]){
+    const lowerEmission=e[0]<e[1]?0:1, lowerBill=c[0]<c[1]?0:1;
+    if(lowerEmission!==lowerBill){
+     findings.push('Trade-off: '+scenarios[lowerEmission+1]+' has the larger emissions reduction, while '+scenarios[lowerBill+1]+' has the lower Energy bill relative to the reference.');
+     recommendation='If reducing emissions is the priority, consider '+scenarios[lowerEmission+1]+' for further assessment. Review the Energy bill trade-off before choosing a scenario.';
+    }
+   }
+  }
+  if(!caveats.length && !assumptions.length)caveats.push('No assumptions were supplied. Review the source before sharing.');
+  el('draft').value=['Recommendation for discussion\n'+recommendation,'Analysis\n'+findings.join('\n'),'Caveat\n'+[...caveats,...assumptions].join(' ')].join('\n\n');
+  draftKey=key;
  }
  el('summary-context').textContent=year+' · '+scenarios.join(' · ');
  el('references').replaceChildren(...[...el('indicator').options].map(option=>{
-  const button=node('button',option.textContent);
-  button.addEventListener('click',()=>{el('indicator').value=option.value;openPage(2);renderChart();});
+  const button=node('button','View evidence: '+option.textContent);
+  button.addEventListener('click',()=>{el('indicator').value=option.value;openPage(2);updateComparison();});
   return button;
  }));
  openPage(3);
@@ -244,16 +267,16 @@ el('validate').addEventListener('click',async()=>{
  } catch(e){error(e.message||'Could not reach validation. Try again.');}
 });
 el('accept').addEventListener('click',()=>{if(pending)start(pending,false);});
-el('apply').addEventListener('click',()=>{if(applyMapping()){openPage(2);renderChart();}});
-el('filters').addEventListener('change',()=>renderChart());
+el('apply').addEventListener('click',()=>{if(applyMapping()){openPage(2);updateComparison();}});
+el('filters').addEventListener('change',()=>updateComparison());
 el('generate').addEventListener('click',beginSummary);
 for(const button of document.querySelectorAll('[data-go]')) button.addEventListener('click',()=>{
  const index=Number(button.dataset.go);
  if(index>0 && !data.length){error('Load an example or import results first.');return;}
  if(index>1 && !reviewed){error('Review the indicator mapping before comparing.');return;}
- if(index===3){if(new Set(scenarioSet()).size!==3){error('Choose three distinct scenarios.');return;}beginSummary();return;}
+ if(index===3){if(!comparison || el('generate').disabled){error('Select a valid comparison first.');return;}beginSummary();return;}
  openPage(index);
- if(index===2)renderChart();
+ if(index===2)updateComparison();
 });
 openPage(0,false);
 </script></html>
