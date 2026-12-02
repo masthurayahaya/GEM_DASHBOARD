@@ -207,7 +207,7 @@ async function loadCatalogue(){
   for(const thrust of [...new Set(catalogue.map(item=>item.thrust))]){
    const heading=node('h3',thrust), list=node('ul','');
    for(const item of catalogue.filter(item=>item.thrust===thrust)){
-    list.append(node('li',item.name+' · '+item.type+' indicator · '+item.source));
+    list.append(node('li',item.name));
    }
    container.append(heading,list);
   }
