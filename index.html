@@ -119,67 +119,76 @@ function applyMapping() {
  reviewed=true;
  return true;
 }
-let comparison=null, requestVersion=0;
+let comparison=null, trends=[], requestVersion=0;
 async function updateComparison() {
  const version=++requestVersion;
  el('generate').disabled=true;
  try {
   const records=data.map(r=>({...r,basis:r.basis||'absolute'}));
-  const response=await fetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records,scenarios:scenarioSet(),year:el('year').value,indicators:[...mapping.keys()]})});
-  const result=await response.json();
+  const years=[...new Set(records.map(row=>String(row.year)))].sort();
+  const responses=await Promise.all(years.map(async year=>{
+   const response=await fetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records,scenarios:scenarioSet(),year,indicators:[...mapping.keys()]})});
+   const result=await response.json();
+   if(!response.ok)throw Error(result.error||'Comparison failed.');
+   return result;
+  }));
   if(version!==requestVersion)return;
-  if(!response.ok)throw Error(result.error||'Comparison failed.');
+  trends=responses;
+  const result=trends.find(item=>item.year===el('year').value);
   comparison=result;error();renderChart();el('generate').disabled=false;
  }catch(e){if(version===requestVersion){comparison=null;el('bars').replaceChildren();el('evidence').replaceChildren();error(e.message||'Comparison failed.');}}
 }
 function compareResult(name){return comparison.results.find(result=>result.indicator===name);}
 function question() {return sampleLoaded?'How do two renewable energy pathways compare with the baseline?':'How do the selected alternatives compare with the baseline?';}
-function showEvidence(name, index, rows) {
+function showEvidence(name,index,rows) {
  const record=rows[index];
- const scenario=scenarioSet()[index];
- const label=el('indicator').selectedOptions[0].textContent;
  const val=record?.value==null?'No data':fmt.format(record.value)+' '+record.unit;
- el('evidence').replaceChildren(node('strong',label+' · '+scenario),node('p',val+' · '+el('year').value),node('p',record?.source?'Source: '+record.source+'. '+(record.assumptions||'No assumptions supplied.'):'No observation was supplied for this selection.'));
- for(const [i,button] of [...el('bars').children].entries()) button.setAttribute('aria-pressed',String(i===index));
+ el('evidence').replaceChildren(node('strong',el('indicator').selectedOptions[0].textContent+' · '+scenarioSet()[index]),node('p',val+' · '+el('year').value),node('p',record?.source?'Source: '+record.source+'. '+(record.assumptions||'No assumptions supplied.'):'No observation was supplied for this selection.'));
 }
 function renderChart(selected=1) {
- const name=el('indicator').value;
- const scenarios=scenarioSet();
  if(!comparison)return;
- const result=compareResult(name);
- const rows=result.rows;
- const duplicates=new Set(scenarios).size!==3 || (data[0].basis==='percent_change' && scenarios[0]!==data[0].reference_scenario);
- error(duplicates?'Choose three distinct scenarios and use the reported reference as the baseline for percentage changes.':'');
- el('generate').disabled=duplicates;
+ const name=el('indicator').value, scenarios=scenarioSet();
+ const series=trends.map(item=>({year:item.year,result:item.results.find(result=>result.indicator===name)}));
+ const rows=compareResult(name).rows;
+ const unitSet=new Set(series.flatMap(item=>item.result.rows.filter(row=>row.unit).map(row=>row.unit)));
+ const mismatch=unitSet.size>1 || series.some(item=>item.result.incompatible);
  el('question').textContent=question();
- el('chart-title').textContent=el('indicator').selectedOptions[0].textContent+' · '+el('year').value;
- const mismatch=result.incompatible;
- el('chart-note').textContent=data[0].basis==='percent_change'?'Percentage change relative to '+data[0].reference_scenario+'. The centre line is 0%. Select a scenario to inspect its source.':mismatch?'Units differ across the selected results. Check the sources before comparing.':'Select a scenario to inspect its source and assumptions.';
- const extent=Math.max(1,...rows.map(row=>Math.abs(row?.value??0)));
- el('bars').replaceChildren(...rows.map((record,index)=>{
-  const button=node('button','','bar');button.type='button';
-  const value=record?.value;
-  const delta=comparison.basis==='absolute'?result.differences[index]:null;
-  const caption=value==null?'No data':fmt.format(value)+' '+record.unit+(delta===null?'':' · '+signed.format(delta)+' vs baseline');
-  const label=node('span','','bar-label');
-  label.append(node('strong',scenarios[index]),node('span',caption));
-  button.append(label);
-  if(value!=null && !mismatch && data[0].basis==='percent_change') {
-   const track=node('span','','diverge'),fill=node('span','','fill'+(value<0?' negative':''));
-   track.setAttribute('aria-hidden','true');
-   const width=Math.abs(value)/extent*50;
-   fill.style.width=width+'%';
-   fill.style.left=(value<0?50-width:50)+'%';
-   track.append(fill);button.append(track);
+ el('chart-title').textContent=el('indicator').selectedOptions[0].textContent+' over time';
+ el('chart-note').textContent=mismatch?'Units differ across the selected results. Check the sources before comparing.':(comparison.basis==='percent_change'?'Percentage change relative to '+scenarios[0]+'. ':'')+'Select a year and scenario below to inspect its source.';
+ const chart=el('bars'); chart.replaceChildren();
+ if(!mismatch) {
+  const width=760,height=260,left=78,right=24,top=20,bottom=38;
+  const values=series.flatMap(item=>item.result.rows.map(row=>row.value)).filter(value=>value!==null);
+  if(values.length){
+   let min=Math.min(...values), max=Math.max(...values);
+   if(min===max){min-=1;max+=1;}else{const pad=(max-min)*0.08;min-=pad;max+=pad;}
+   const firstYear=Number(series[0].year), lastYear=Number(series[series.length-1].year);
+   const x=i=>series.length===1?(left+width-right)/2:left+(Number(series[i].year)-firstYear)*(width-left-right)/(lastYear-firstYear);
+   const y=v=>top+(max-v)*(height-top-bottom)/(max-min);
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+   svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('role','img');
+   svg.setAttribute('aria-label',el('chart-title').textContent+', '+[...unitSet].join(', '));
+   svg.style.width='100%';svg.style.height='auto';
+   const add=(tag,attrs,text)=>{const item=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))item.setAttribute(key,String(value));if(text!==undefined)item.textContent=text;svg.append(item);return item;};
+   for(let i=0;i<=4;i++){const value=min+(max-min)*i/4,py=y(value);add('line',{x1:left,y1:py,x2:width-right,y2:py,stroke:'#d5e4dc'});add('text',{x:left-8,y:py+4,'text-anchor':'end','font-size':12,fill:'#46675a'},fmt.format(value));}
+   series.forEach((item,i)=>add('text',{x:x(i),y:height-10,'text-anchor':'middle','font-size':12,fill:'#46675a'},item.year));
+   const colors=['#46675a','#176149','#a75126'],dashes=['6 4','','2 3'];
+   scenarios.forEach((scenario,index)=>{
+    let segment=[];
+    function flush(){if(segment.length>1)add('polyline',{points:segment.join(' '),fill:'none',stroke:colors[index],'stroke-width':3,'stroke-dasharray':dashes[index]});segment=[];}
+    series.forEach((item,i)=>{const value=item.result.rows[index].value;if(value===null){flush();return;}segment.push(x(i)+','+y(value));});
+    flush();
+    series.forEach((item,i)=>{const value=item.result.rows[index].value;if(value!==null)add('circle',{cx:x(i),cy:y(value),r:4,fill:colors[index]});});
+   });
+   chart.append(svg,node('p','Unit: '+[...unitSet].join(', '),'quiet'));
   }
-  if(value!=null && !mismatch && data[0].basis!=='percent_change') {
-   const track=node('span','','track'),fill=node('span','','fill'+(value<0?' negative':''));
-   track.setAttribute('aria-hidden','true');fill.style.width=Math.abs(value)/extent*100+'%';
-   track.append(fill);button.append(track);
-  }
-  button.addEventListener('click',()=>showEvidence(name,index,rows));
-  return button;
- }));
+ }
+ const legend=node('div','','row');
+ for(const [index,scenario] of scenarios.entries()){
+  const record=rows[index];const button=node('button',scenario+' · '+(record?.value==null?'No data':fmt.format(record.value)+' '+record.unit));
+  button.type='button';button.style.borderLeft='5px '+(['dashed','solid','dotted'][index])+' '+(['#46675a','#176149','#a75126'][index]);button.addEventListener('click',()=>showEvidence(name,index,rows));legend.append(button);
+ }
+ chart.append(legend);
  showEvidence(name,selected,rows);
 }
 function beginSummary() {
