@@ -9,7 +9,7 @@ function compare({records, scenarios, year, indicators}) {
  const results=indicators.map(indicator=>{
   const rows=scenarios.map((scenario,i)=>{
    let row=records.find(r=>r.scenario===scenario && String(r.year)===String(year) && r.indicator===indicator);
-   if(!row && i===0 && basis==='percent_change')row={scenario,indicator,year:String(year),value:0,unit:'%',source:'Reference scenario',assumptions:'Reference for the reported percentage changes.'};
+   if(!row && i===0 && basis==='percent_change' && records.some(r=>r.indicator===indicator && String(r.year)===String(year) && r.value!==null))row={scenario,indicator,year:String(year),value:0,unit:'%',source:'Reference scenario',assumptions:'Reference for the reported percentage changes.'};
    return row || {scenario,indicator,year:String(year),value:null,unit:null,source:null,assumptions:''};
   });
   const units=new Set(rows.filter(r=>r.unit).map(r=>r.unit));
