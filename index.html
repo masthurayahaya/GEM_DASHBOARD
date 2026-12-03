@@ -71,7 +71,16 @@ function start(records, illustrative) {
   group.append(node('span',name));
   const select=node('select','');
   select.setAttribute('aria-label','Catalogue mapping for '+name);
-  options(select,[['','Unresolved — keep imported definition'],...catalogue.map((entry,i)=>[String(i),entry.name+' · '+entry.thrust+' · '+entry.type])]);
+  options(select,[['','Unresolved — keep imported definition']]);
+  for(const thrust of [...new Set(catalogue.map(entry=>entry.thrust))]){
+   const group=document.createElement('optgroup');group.label=thrust;
+   catalogue.forEach((entry,i)=>{
+    if(entry.thrust!==thrust)return;
+    const label=entry.name.length>65?entry.name.slice(0,62)+'…':entry.name;
+    const option=node('option',label);option.value=String(i);group.append(option);
+   });
+   select.append(group);
+  }
   const normalize=value=>value.toLowerCase().trim();
   let exact=catalogue.findIndex(entry=>normalize(entry.name)===normalize(name));
   let related=false;
@@ -85,7 +94,7 @@ function start(records, illustrative) {
    const sourceUnits=[...new Set(data.filter(row=>row.indicator===name).map(row=>row.unit))].join(', ');
    const knownUnit = entry.name.match(/\((RM|ha|ha\/a|%)\)$/)?.[1];
    const unitNotice = knownUnit && data.some(row=>row.indicator===name && row.basis!=='percent_change' && row.unit!==knownUnit) ? ' Unit mismatch — review before comparing.' : '';
-   detail.textContent=unitNotice+(related?'Related match — review scope. ':'Suggested match — review definition and unit. ')+entry.type+' indicator · '+entry.source+' · Imported unit: '+sourceUnits+'. Catalogue definition and unit require review.';
+   detail.textContent=entry.name+' · '+unitNotice+(related?'Related match — review scope. ':'Suggested match — review definition and unit. ')+entry.type+' indicator · '+entry.source+' · Imported unit: '+sourceUnits+'. Catalogue definition and unit require review.';
   }
   select.addEventListener('change',()=>{related=true;explain();});
   explain();
