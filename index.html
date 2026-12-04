@@ -98,9 +98,9 @@ function renderCatalogue(){
    let confirmed=exact.length===1 && possible.length===1 && !unitMismatch?exact[0]:null;
    let needsReview=possible.length>0 && !confirmed;
    const details=node('div','','match-review');details.hidden=true;
-   const text=node('p','Select the imported indicator that matches this framework indicator. Check the scope, unit and definition.');
+   const text=node('p','Check whether the suggested imported data matches this framework indicator’s scope, unit and definition.');
    const select=document.createElement('select');select.setAttribute('aria-label','Imported data for '+item.name);
-   options(select,[['','Choose imported indicator'],...names.map(name=>[name,name])]);
+   options(select,[['','Choose imported indicator'],...possible.map(name=>[name,name])]);
    if(possible.length===1)select.value=possible[0];
    const confirm=node('button','Confirm match');confirm.type='button';
    const cancel=node('button','Clear match');cancel.type='button';
