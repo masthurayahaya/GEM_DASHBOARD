@@ -21,8 +21,8 @@ label{display:grid;gap:7px;font-weight:600;font-size:.92rem}input[type=file]{wid
 <div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
 <div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>CSV or TSV file<input id="file" type="file" accept=".csv,.tsv,text/csv"></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
 <section id="mapping" hidden><h1>Choose indicators</h1><p class="quiet">Select indicators from the framework for your comparison. Review any suggested data matches before continuing.</p><div class="panel"><h2>Green Economy Framework</h2><p>Indicators are grouped by strategic thrust. Indicators without matching results will show No data.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
-<section id="compare" hidden><h1>Compare scenarios</h1><p id="question" class="quiet"></p><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label><label>Indicator<select id="indicator"></select></label></div></div>
-<div class="panel"><h2 id="chart-title"></h2><p class="quiet" id="chart-note"></p><div id="bars" class="bars" role="group" aria-labelledby="chart-title"></div><aside id="evidence" class="evidence" aria-live="polite"></aside></div><button class="primary" id="generate">Analyse</button></section>
+<section id="compare" hidden><h1>Compare scenarios</h1><p id="question" class="quiet"></p><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label></div></div>
+<div id="bars" aria-live="polite"></div><button class="primary" id="generate">Analyse</button></section>
 <section id="summary" hidden><h1>Policy summary</h1><p class="quiet" id="summary-context"></p><div class="panel"><label>Editable draft<textarea id="draft"></textarea></label></div><div class="panel"><h2>Supporting evidence</h2><div class="row" id="references"></div></div><button data-go="2">Back to comparison</button></section>
 </main>
 <script>
@@ -141,7 +141,7 @@ function applyMapping(){
  const years=[...new Set(data.map(row=>row.year))].sort(),previous=el('year').value;
  options(el('year'),years.map(year=>[year,year]));el('year').value=years.includes(previous)?previous:years[0];
  activeSelections=selected;
- options(el('indicator'),selected.map(([name,select])=>[name,catalogue[Number(select.value)].name]));
+
  reviewed=true;return true;
 }
 let comparison=null, trends=[], requestVersion=0;
@@ -161,26 +161,38 @@ async function updateComparison() {
   trends=responses;
   const result=trends.find(item=>item.year===el('year').value);
   comparison=result;error();renderChart();el('generate').disabled=false;
- }catch(e){if(version===requestVersion){comparison=null;el('bars').replaceChildren();el('evidence').replaceChildren();error(e.message||'Comparison failed.');}}
+ }catch(e){if(version===requestVersion){comparison=null;el('bars').replaceChildren();error(e.message||'Comparison failed.');}}
 }
 function compareResult(name){return comparison.results.find(result=>result.indicator===name);}
 function question() {return sampleLoaded?'How do two renewable energy pathways compare with the baseline?':'How do the selected alternatives compare with the baseline?';}
-function showEvidence(name,index,rows) {
+function showEvidence(evidence,label,index,rows) {
  const record=rows[index];
  const val=record?.value==null?'No data':fmt.format(record.value)+' '+record.unit;
- el('evidence').replaceChildren(node('strong',el('indicator').selectedOptions[0].textContent+' · '+scenarioSet()[index]),node('p',val+' · '+el('year').value),node('p',record?.source?'Source: '+record.source+'. '+(record.assumptions||'No assumptions supplied.'):'No observation was supplied for this selection.'));
+ evidence.replaceChildren(node('strong',label+' · '+scenarioSet()[index]),node('p',val+' · '+el('year').value),node('p',record?.source?'Source: '+record.source+'. '+(record.assumptions||'No assumptions supplied.'):'No observation was supplied for this selection.'));
 }
-function renderChart(selected=1) {
- if(!comparison)return;
- const name=el('indicator').value, scenarios=scenarioSet();
+function renderChart() {
+ const container=el('bars');
+ container.replaceChildren();
+ el('question').textContent=question();
+ activeSelections.forEach(([name, selection],index)=>{
+  container.append(renderIndicator(name,catalogue[Number(selection.value)].name,index));
+ });
+}
+function renderIndicator(name,label,position) {
+ const scenarios=comparison.scenarios;
+ const panel=node('section','','panel');
+ panel.id='indicator-chart-'+position;
+ const heading=node('h2',label);
+ heading.tabIndex=-1;
+ const evidence=node('aside','','evidence');
+ evidence.setAttribute('aria-live','polite');
  const series=trends.map(item=>({year:item.year,result:item.results.find(result=>result.indicator===name)}));
  const rows=compareResult(name).rows;
  const unitSet=new Set(series.flatMap(item=>item.result.rows.filter(row=>row.unit).map(row=>row.unit)));
  const mismatch=unitSet.size>1 || series.some(item=>item.result.incompatible);
- el('question').textContent=question();
- el('chart-title').textContent=el('indicator').selectedOptions[0].textContent+' over time';
- el('chart-note').textContent=mismatch?'Units differ across the selected results. Check the sources before comparing.':(comparison.basis==='percent_change'?'Percentage change relative to '+scenarios[0]+'. ':'')+'Select a year and scenario below to inspect its source.';
- const chart=el('bars'); chart.replaceChildren();
+ const note=mismatch?'Units differ across the selected results. Check the sources before comparing.':(comparison.basis==='percent_change'?'Percentage change relative to '+scenarios[0]+'. ':'')+'Select a year and scenario below to inspect its source.';
+ const chart=node('div','','bars');
+ panel.append(heading,node('p',note,'quiet'),chart,evidence);
  if(!mismatch) {
   const width=760,height=260,left=78,right=24,top=20,bottom=38;
   const values=series.flatMap(item=>item.result.rows.map(row=>row.value)).filter(value=>value!==null);
@@ -192,7 +204,7 @@ function renderChart(selected=1) {
    const y=v=>top+(max-v)*(height-top-bottom)/(max-min);
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
    svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('role','img');
-   svg.setAttribute('aria-label',el('chart-title').textContent+', '+[...unitSet].join(', '));
+   svg.setAttribute('aria-label',label+' over time, '+[...unitSet].join(', '));
    svg.style.width='100%';svg.style.height='auto';
    const add=(tag,attrs,text)=>{const item=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))item.setAttribute(key,String(value));if(text!==undefined)item.textContent=text;svg.append(item);return item;};
    for(let i=0;i<=4;i++){const value=min+(max-min)*i/4,py=y(value);add('line',{x1:left,y1:py,x2:width-right,y2:py,stroke:'#d5e4dc'});add('text',{x:left-8,y:py+4,'text-anchor':'end','font-size':12,fill:'#46675a'},fmt.format(value));}
@@ -206,22 +218,23 @@ function renderChart(selected=1) {
     series.forEach((item,i)=>{const value=item.result.rows[index].value;if(value!==null)add('circle',{cx:x(i),cy:y(value),r:4,fill:colors[index]});});
    });
    chart.append(svg,node('p','Unit: '+[...unitSet].join(', '),'quiet'));
-  }
+  } else chart.append(node('p','No data','quiet'));
  }
  const legend=node('div','','row');
  for(const [index,scenario] of scenarios.entries()){
   const record=rows[index];const button=node('button',scenario+' · '+(record?.value==null?'No data':fmt.format(record.value)+' '+record.unit));
-  button.type='button';button.style.borderLeft='5px '+(['dashed','solid','dotted'][index])+' '+(['#46675a','#176149','#a75126'][index]);button.addEventListener('click',()=>showEvidence(name,index,rows));legend.append(button);
+  button.type='button';button.style.borderLeft='5px '+(['dashed','solid','dotted'][index])+' '+(['#46675a','#176149','#a75126'][index]);button.addEventListener('click',()=>showEvidence(evidence,label,index,rows));legend.append(button);
  }
  chart.append(legend);
- showEvidence(name,selected,rows);
+ showEvidence(evidence,label,1,rows);
+ return panel;
 }
 function beginSummary() {
  if(!comparison){error('Select a valid comparison first.');return;}
  const scenarios=comparison.scenarios, year=comparison.year;
  const key=JSON.stringify([scenarios,year,activeSelections.map(([name,select])=>[name,select.value])]);
  if(key!==draftKey) {
-  const findings=[], caveats=[], labels=new Map([...el('indicator').options].map(option=>[option.value,option.textContent]));
+  const findings=[], caveats=[], labels=new Map(activeSelections.map(([name,selection])=>[name,catalogue[Number(selection.value)].name]));
   for(const item of comparison.results){
    const label=labels.get(item.indicator), alternatives=item.rows.slice(1);
    if(activeSelections.find(([name])=>name===item.indicator)?.[1].value==='')caveats.push(label+' has an unresolved framework mapping.');
@@ -255,9 +268,9 @@ function beginSummary() {
   draftKey=key;
  }
  el('summary-context').textContent=year+' · '+scenarios.join(' · ');
- el('references').replaceChildren(...[...el('indicator').options].map(option=>{
-  const button=node('button','View evidence: '+option.textContent);
-  button.addEventListener('click',()=>{el('indicator').value=option.value;openPage(2);updateComparison();});
+ el('references').replaceChildren(...activeSelections.map(([,selection],index)=>{
+  const button=node('button','View evidence: '+catalogue[Number(selection.value)].name);
+  button.addEventListener('click',()=>{openPage(2); el('indicator-chart-'+index).querySelector('h2').focus();});
   return button;
  }));
  openPage(3);
