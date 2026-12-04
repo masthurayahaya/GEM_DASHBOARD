@@ -9,7 +9,7 @@ main{max-width:1160px;margin:auto;padding:30px max(3vw,18px) 72px}nav{display:fl
 h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:clamp(2.3rem,5vw,3.6rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 12px;color:#143d30}h2{font-size:1.15rem;letter-spacing:-.015em;margin:0 0 8px;color:#173f32}h3{font-size:1rem;color:#194b3a;margin:24px 0 8px}p{margin:0 0 14px}.quiet,small{color:var(--muted)}section>p.quiet{max-width:760px;font-size:1.03rem;margin-bottom:24px}
 .panel{background:#fff;border:1px solid #e0eae2;border-radius:18px;padding:clamp(20px,3vw,32px);margin:18px 0;box-shadow:0 10px 28px #234c3210}.panel p{max-width:850px}.panel ul{padding-left:22px;color:#304e40}.panel li{padding:3px 0}.catalogue-entry{list-style:none;padding:10px 0!important;border-bottom:1px solid var(--line)}.match-status{display:block;margin:3px 0 3px 28px;color:var(--muted);font-size:.85rem}.catalogue-entry .match-review{margin-left:28px;font-size:.9rem}.catalogue-entry .match-review p{margin:8px 0}.catalogue-entry .match-review select{max-width:100%;margin-right:8px}.catalogue-choice{display:flex;align-items:flex-start;gap:10px;font-weight:400;font-size:1rem}.catalogue-choice input{width:18px;height:18px;flex:0 0 auto;margin:4px 0 0;accent-color:var(--green)}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
 button,select,input,textarea{font:inherit;color:inherit}button,select,input{border:1px solid #c9ddd0;border-radius:10px;background:#fff;padding:11px 14px}button{cursor:pointer;font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}button:hover{background:#eef7f0;border-color:#8bb9a0}button.primary{background:#17664f;color:#fff;border-color:#17664f;box-shadow:0 4px 12px #17664f24}button.primary:hover{background:#10533f}button:disabled{opacity:.55;cursor:not-allowed}
-label{display:grid;gap:7px;font-weight:600;font-size:.92rem}input[type=file]{width:100%;max-width:640px;font-weight:400;margin-bottom:18px}input[type=file]::file-selector-button{border:0;border-radius:7px;background:#e7f2e9;color:#174e3a;padding:7px 12px;margin-right:12px;font:inherit;font-weight:600;cursor:pointer}textarea{width:100%;min-height:150px;border:1px solid #c9ddd0;border-radius:10px;padding:14px;background:#fcfefc;font-weight:400;resize:vertical}#draft{min-height:320px;line-height:1.7}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #438b6e;outline-offset:3px}
+label{display:grid;gap:7px;font-weight:600;font-size:.92rem}#sheet-label[hidden]{display:none}input[type=file]{width:100%;max-width:640px;font-weight:400;margin-bottom:18px}input[type=file]::file-selector-button{border:0;border-radius:7px;background:#e7f2e9;color:#174e3a;padding:7px 12px;margin-right:12px;font:inherit;font-weight:600;cursor:pointer}textarea{width:100%;min-height:150px;border:1px solid #c9ddd0;border-radius:10px;padding:14px;background:#fcfefc;font-weight:400;resize:vertical}#draft{min-height:320px;line-height:1.7}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #438b6e;outline-offset:3px}
 .mapping{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-bottom:20px;min-width:0}.indicator-choice{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:600}.indicator-choice input{width:18px;height:18px;margin:0;accent-color:var(--green)}.mapping select:disabled{opacity:.55}.mapping select{width:100%;min-width:0}.mapping p{margin:0;font-size:.88rem}.bars{display:grid;gap:14px}.bar{display:grid;text-align:left;gap:6px;padding:12px}.bar[aria-pressed=true]{border-color:var(--green);background:#eef7f1}.bar-label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.track{height:11px;background:#e6eee9;border-radius:4px;overflow:hidden}.fill{display:block;height:100%;background:var(--green)}.negative{background:#ad5a32}.diverge{position:relative;height:14px;background:#e6eee9;border-radius:4px}.diverge::after{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #46675a}.diverge .fill{position:absolute;top:0}.zero-label{display:block;text-align:center;color:#46675a;font-size:.85rem}.evidence{border-left:4px solid #398565;border-radius:0 10px 10px 0;padding:16px 20px;background:#edf6ef;margin-top:24px}.evidence p{margin:4px 0 0}.evidence strong{color:#164c3b}#error{color:#972d36;white-space:pre-line}#error:empty{display:none}.foot{margin-top:18px}
 #filters label{flex:1 1 155px;color:#456658}#filters select{width:100%;min-width:0;color:#193b32}#catalogue{padding-top:4px}#preview:not(:empty){border-top:1px solid var(--line);margin-top:24px;padding-top:22px}#preview p{margin:6px 0}
 @media(max-width:600px){header{padding:18px}header #dataset-label{font-size:.8rem}main{padding:20px 16px 48px}nav{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:30px}nav button{padding:10px 8px}.panel{padding:20px}.row{align-items:stretch}.row>label{flex:1 1 100%}#bars svg{min-height:140px}}
@@ -17,9 +17,9 @@ label{display:grid;gap:7px;font-weight:600;font-size:.92rem}input[type=file]{wid
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
 <main><nav aria-label="Prototype workflow"><button data-go="0">Import results</button><button data-go="1">Framework mapping</button><button data-go="2">Compare scenarios</button><button data-go="3">Policy summary</button></nav>
 <p id="error" role="alert"></p>
-<section id="import"><h1>Import results</h1><p class="quiet">Load a worked example, upload a CSV or TSV, or enter rows below.</p>
+<section id="import"><h1>Import results</h1><p class="quiet">Load a worked example, upload an Excel, CSV or TSV file, or enter rows below.</p>
 <div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
-<div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>CSV or TSV file<input id="file" type="file" accept=".csv,.tsv,text/csv"></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
+<div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>Excel, CSV or TSV file<input id="file" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label><label id="sheet-label" hidden>Worksheet<select id="sheet"></select></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
 <section id="mapping" hidden><h1>Choose indicators</h1><p class="quiet">Select indicators from the framework for your comparison. The list also includes additional indicators from your dataset.</p><div class="panel"><h2>Green Economy Framework</h2><p>Indicators are grouped by strategic thrust. Indicators without matching results will show No data.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
 <section id="compare" hidden><h1>Compare scenarios</h1><p id="question" class="quiet"></p><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label></div></div>
 <div id="bars" aria-live="polite"></div><button class="primary" id="generate">Analyse</button></section>
@@ -264,14 +264,58 @@ async function loadCatalogue(){
 }
 loadCatalogue();
 el('sample').addEventListener('click',()=>start(Object.entries(sample).flatMap(([year,rows])=>rows.flatMap((values,i)=>values.map((value,j)=>({scenario:names[j],year,indicator:sampleIndicators[i][0],unit:sampleIndicators[i][1],value,source:'Illustrative GEM scenario workbook',assumptions:assumptions[j]})))),true));
+let workbook=null, fileVersion=0, xlsxLoader=null;
+function clearImport(){
+ pending=null;el('accept').hidden=true;el('preview').replaceChildren();el('input').value='';
+}
+function loadExcelLibrary(){
+ if(window.XLSX)return Promise.resolve(window.XLSX);
+ if(!xlsxLoader)xlsxLoader=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  script.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error('Excel reader could not be loaded.'));
+  script.onerror=()=>reject(new Error('Excel reader could not be loaded. Check your connection and try again.'));
+  document.head.append(script);
+ }).catch(err=>{xlsxLoader=null;throw err;});
+ return xlsxLoader;
+}
+function showWorksheet(){
+ error();clearImport();
+ try {
+  const sheet=workbook.Sheets[el('sheet').value];
+  if(!sheet)throw Error('Choose a worksheet.');
+  for(const [address,cell] of Object.entries(sheet)){
+   if(address.startsWith('!'))continue;
+   if(cell.t==='e'||(cell.f && cell.v===undefined))throw Error('Worksheet contains an error or formula without a saved value at '+address+'. Open it in Excel, recalculate and save it.');
+  }
+  el('input').value=window.XLSX.utils.sheet_to_csv(sheet,{blankrows:true,rawNumbers:true});
+ }catch(err){error(err.message||'Worksheet could not be read.');}
+}
 el('file').addEventListener('change',async()=>{
- error();const file=el('file').files[0]; if(!file)return;
- if(file.size>2000000){error('Use a CSV or TSV under 2 MB.');return;}
- try {el('input').value=await file.text();el('input').dispatchEvent(new Event('input'));} catch {error('The file could not be read. Paste the rows below.');}
+ const version=++fileVersion;error();clearImport();workbook=null;el('sheet-label').hidden=true;
+ const file=el('file').files[0];if(!file)return;
+ if(file.size>2000000){error('Use a file under 2 MB.');return;}
+ el('validate').disabled=true;
+ try {
+  if(/\\.xlsx$/i.test(file.name)){
+   const [xlsx,bytes]=await Promise.all([loadExcelLibrary(),file.arrayBuffer()]);
+   if(version!==fileVersion)return;
+   workbook=xlsx.read(bytes,{type:'array',cellFormula:true});
+   if(!workbook.SheetNames.length)throw Error('This workbook has no worksheets.');
+   options(el('sheet'),workbook.SheetNames.map(name=>[name,name]));
+   el('sheet-label').hidden=workbook.SheetNames.length===1;
+   showWorksheet();
+  }else if(/\\.(csv|tsv)$/i.test(file.name)){
+   const content=await file.text();if(version!==fileVersion)return;el('input').value=content;
+  }else throw Error('Choose an .xlsx, .csv or .tsv file.');
+ }catch(err){if(version===fileVersion)error(err.message||'The file could not be read.');}
+ finally{if(version===fileVersion)el('validate').disabled=false;}
 });
+el('sheet').addEventListener('change',showWorksheet);
 el('input').addEventListener('input',()=>{pending=null;el('accept').hidden=true;el('preview').replaceChildren();});
 el('validate').addEventListener('click',async()=>{
  error(); pending=null; el('accept').hidden=true; el('preview').replaceChildren();
+ if(!el('input').value.trim()){error('Choose a file or enter data before validating.');return;}
  try {
   const response=await fetch('/api/validate-import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:el('input').value})});
   const result=await response.json();
