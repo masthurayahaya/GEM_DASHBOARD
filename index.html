@@ -10,7 +10,7 @@
 <section id="import"><h1>Import results</h1><p class="quiet">Load a worked example, upload a CSV or TSV, or enter rows below.</p>
 <div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
 <div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>CSV or TSV file<input id="file" type="file" accept=".csv,.tsv,text/csv"></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
-<section id="mapping" hidden><h1>Framework and indicator mapping</h1><p class="quiet">Match the imported indicators to the example Green Economy Framework catalogue.</p><div class="panel"><h2>Example indicator catalogue</h2><ul id="catalogue"></ul></div><div class="panel"><h2>Imported indicators</h2><div id="mappings"></div><button class="primary" id="apply">Continue to comparison</button></div></section>
+<section id="mapping" hidden><h1>Framework and indicator mapping</h1><p class="quiet">Match imported indicators to the Green Economy Framework catalogue.</p><div class="panel"><h2>Green Economy Framework catalogue</h2><p>Indicators from Annex E, grouped by strategic thrust. Indicator names retain units where stated in Annex E. Definitions and units need review.</p><div id="catalogue">Loading catalogue…</div></div><div class="panel"><h2>Imported indicators</h2><div id="mappings"></div><button class="primary" id="apply">Continue to comparison</button></div></section>
 <section id="compare" hidden><h1>Compare scenarios</h1><p id="question" class="quiet"></p><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label><label>Indicator<select id="indicator"></select></label></div></div>
 <div class="panel"><h2 id="chart-title"></h2><p class="quiet" id="chart-note"></p><div id="bars" class="bars" role="group" aria-labelledby="chart-title"></div><aside id="evidence" class="evidence" aria-live="polite"></aside></div><button class="primary" id="generate">Draft policy summary</button></section>
 <section id="summary" hidden><h1>Policy summary</h1><p class="quiet" id="summary-context"></p><div class="panel"><label>Editable draft<textarea id="draft"></textarea></label></div><div class="panel"><h2>Supporting evidence</h2><div class="row" id="references"></div></div><button data-go="2">Back to comparison</button></section>
@@ -19,12 +19,13 @@
 'use strict';
 const el = id => document.getElementById(id);
 const pages = ['import','mapping','compare','summary'];
-const catalogue = [
+const sampleIndicators = [
  ['GHG emissions','MtCO₂e','Climate mitigation','Annual greenhouse gas emissions'],
  ['System energy cost','RM bn','Energy affordability','Annual system-wide energy cost'],
  ['Real GDP','RM bn','Economic performance','GDP in constant prices'],
  ['Employment','thousand jobs','Employment','Total employment']
 ];
+let catalogue = [];
 const names = ['Baseline','Solar expansion','Mixed renewables'];
 const sample = {
  2030:[[100,82,89],[50,54,51],[1200,1215,1209],[820,832,null]],
@@ -60,6 +61,7 @@ function options(select, choices) {
  }));
 }
 function start(records, illustrative) {
+ if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return;}
  data=records; sampleLoaded=illustrative; reviewed=false; draftKey=''; el('draft').value='';
  el('dataset-label').textContent=illustrative?'Illustrative sample data':'Imported data · current session';
  const indicators=[...new Set(data.map(r=>r.indicator))];
@@ -69,9 +71,24 @@ function start(records, illustrative) {
   group.append(node('span',name));
   const select=node('select','');
   select.setAttribute('aria-label','Catalogue mapping for '+name);
-  options(select,[['','Keep imported definition'],...catalogue.map(([label,unit],i)=>[String(i),label+' · '+unit])]);
-  const exact=catalogue.findIndex(([label])=>label.toLowerCase()===name.toLowerCase());
+  options(select,[['','Unresolved — keep imported definition'],...catalogue.map((entry,i)=>[String(i),entry.name+' · '+entry.thrust+' · '+entry.type])]);
+  const normalize=value=>value.toLowerCase().trim();
+  let exact=catalogue.findIndex(entry=>normalize(entry.name)===normalize(name));
+  let related=false;
+  if(exact<0 && normalize(name)==='total ghg emissions') {exact=catalogue.findIndex(entry=>entry.name.startsWith('GHG emissions (CO₂eq)'));related=true;}
+  if(exact<0 && normalize(name)==='employment') {exact=catalogue.findIndex(entry=>entry.name==='Total employment');related=true;}
   select.value=exact<0?'':String(exact);
+  const detail=node('p','','quiet');
+  function explain(){
+   const entry=catalogue[Number(select.value)];
+   if(select.value===''){detail.textContent='Unresolved. Review this indicator before comparing.';return;}
+   const sourceUnits=[...new Set(data.filter(row=>row.indicator===name).map(row=>row.unit))].join(', ');
+   const knownUnit = entry.name.match(/\((RM|ha|ha\/a|%)\)$/)?.[1];
+   const unitNotice = knownUnit && data.some(row=>row.indicator===name && row.basis!=='percent_change' && row.unit!==knownUnit) ? ' Unit mismatch — review before comparing.' : '';
+   detail.textContent=unitNotice+(related?'Related match — review scope. ':'Suggested match — review definition and unit. ')+entry.type+' indicator · '+entry.source+' · Imported unit: '+sourceUnits+'. Catalogue definition and unit require review.';
+  }
+  select.addEventListener('change',()=>{related=true;explain();});
+  explain();group.append(detail);
   mapping.set(name,select);
   group.append(select);
   return group;
@@ -98,7 +115,7 @@ function applyMapping() {
  const previous=el('year').value;
  options(el('year'),years.map(y=>[y,y]));
  el('year').value=years.includes(previous)?previous:years[0];
- options(el('indicator'),[...mapping].map(([name,select])=>[name,select.value===''?name:catalogue[Number(select.value)][0]]));
+ options(el('indicator'),[...mapping].map(([name,select])=>[name,select.value===''?name:catalogue[Number(select.value)].name]));
  reviewed=true;
  return true;
 }
@@ -110,8 +127,7 @@ function lookup(name,scenario) {
 function compareRows(name) {return scenarioSet().map(scenario=>lookup(name,scenario));}
 function difference(base,result) {return base?.value!=null && result?.value!=null && base.unit===result.unit ? result.value-base.value:null;}
 function incompatible(name,rows) {
- const key=mapping.get(name).value;
- return new Set(rows.filter(Boolean).map(row=>row.unit)).size>1 || (key!=='' && rows.some(row=>row && row.unit!==catalogue[Number(key)][1]));
+ return new Set(rows.filter(Boolean).map(row=>row.unit)).size>1;
 }
 function question() {return sampleLoaded?'How do two renewable energy pathways compare with the baseline?':'How do the selected alternatives compare with the baseline?';}
 function showEvidence(name, index, rows) {
@@ -132,7 +148,7 @@ function renderChart(selected=1) {
  el('question').textContent=question();
  el('chart-title').textContent=el('indicator').selectedOptions[0].textContent+' · '+el('year').value;
  const mismatch=data[0].basis !== 'percent_change' && incompatible(name,rows);
- el('chart-note').textContent=data[0].basis==='percent_change'?'Percentage change relative to '+data[0].reference_scenario+'. Select a scenario to inspect its source.':mismatch?'Units differ from one another or from the catalogue. Check the sources before comparing.':'Select a scenario to inspect its source and assumptions.';
+ el('chart-note').textContent=data[0].basis==='percent_change'?'Percentage change relative to '+data[0].reference_scenario+'. Select a scenario to inspect its source.':mismatch?'Units differ across the selected results. Check the sources before comparing.':'Select a scenario to inspect its source and assumptions.';
  const extent=Math.max(1,...rows.map(row=>Math.abs(row?.value??0)));
  el('bars').replaceChildren(...rows.map((record,index)=>{
   const button=node('button','','bar');button.type='button';
@@ -181,8 +197,24 @@ function beginSummary() {
  }));
  openPage(3);
 }
-el('catalogue').append(...catalogue.map(([name,unit,outcome,definition])=>node('li',outcome+' · '+name+' ('+unit+') — '+definition)));
-el('sample').addEventListener('click',()=>start(Object.entries(sample).flatMap(([year,rows])=>rows.flatMap((values,i)=>values.map((value,j)=>({scenario:names[j],year,indicator:catalogue[i][0],unit:catalogue[i][1],value,source:'Illustrative GEM scenario workbook',assumptions:assumptions[j]})))),true));
+async function loadCatalogue(){
+ try {
+  const response=await fetch('/api/framework');
+  if(!response.ok) throw Error('The framework catalogue could not be loaded.');
+  const result=await response.json();
+  catalogue=result.entries;
+  const container=el('catalogue');container.replaceChildren();
+  for(const thrust of [...new Set(catalogue.map(item=>item.thrust))]){
+   const heading=node('h3',thrust), list=node('ul','');
+   for(const item of catalogue.filter(item=>item.thrust===thrust)){
+    list.append(node('li',item.name));
+   }
+   container.append(heading,list);
+  }
+ } catch(e){el('catalogue').textContent=e.message;error('The framework catalogue could not be loaded. Reload the page and try again.');}
+}
+loadCatalogue();
+el('sample').addEventListener('click',()=>start(Object.entries(sample).flatMap(([year,rows])=>rows.flatMap((values,i)=>values.map((value,j)=>({scenario:names[j],year,indicator:sampleIndicators[i][0],unit:sampleIndicators[i][1],value,source:'Illustrative GEM scenario workbook',assumptions:assumptions[j]})))),true));
 el('file').addEventListener('change',async()=>{
  error();const file=el('file').files[0]; if(!file)return;
  if(file.size>2000000){error('Use a CSV or TSV under 2 MB.');return;}
