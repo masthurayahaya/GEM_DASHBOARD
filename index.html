@@ -297,7 +297,7 @@ el('file').addEventListener('change',async()=>{
  if(file.size>2000000){error('Use a file under 2 MB.');return;}
  el('validate').disabled=true;
  try {
-  if(/\\.xlsx$/i.test(file.name)){
+  if(/\.xlsx$/i.test(file.name)){
    const [xlsx,bytes]=await Promise.all([loadExcelLibrary(),file.arrayBuffer()]);
    if(version!==fileVersion)return;
    workbook=xlsx.read(bytes,{type:'array',cellFormula:true});
@@ -305,7 +305,7 @@ el('file').addEventListener('change',async()=>{
    options(el('sheet'),workbook.SheetNames.map(name=>[name,name]));
    el('sheet-label').hidden=workbook.SheetNames.length===1;
    showWorksheet();
-  }else if(/\\.(csv|tsv)$/i.test(file.name)){
+  }else if(/\.(csv|tsv)$/i.test(file.name)){
    const content=await file.text();if(version!==fileVersion)return;el('input').value=content;
   }else throw Error('Choose an .xlsx, .csv or .tsv file.');
  }catch(err){if(version===fileVersion)error(err.message||'The file could not be read.');}
