@@ -20,7 +20,7 @@ label{display:grid;gap:7px;font-weight:600;font-size:.92rem}input[type=file]{wid
 <section id="import"><h1>Import results</h1><p class="quiet">Load a worked example, upload a CSV or TSV, or enter rows below.</p>
 <div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
 <div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>CSV or TSV file<input id="file" type="file" accept=".csv,.tsv,text/csv"></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
-<section id="mapping" hidden><h1>Choose indicators</h1><p class="quiet">Select indicators from the framework for your comparison. Review any suggested data matches before continuing.</p><div class="panel"><h2>Green Economy Framework</h2><p>Indicators are grouped by strategic thrust. Indicators without matching results will show No data.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
+<section id="mapping" hidden><h1>Choose indicators</h1><p class="quiet">Select indicators from the framework for your comparison. The list also includes additional indicators from your dataset.</p><div class="panel"><h2>Green Economy Framework</h2><p>Indicators are grouped by strategic thrust. Indicators without matching results will show No data.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
 <section id="compare" hidden><h1>Compare scenarios</h1><p id="question" class="quiet"></p><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label></div></div>
 <div id="bars" aria-live="polite"></div><button class="primary" id="generate">Analyse</button></section>
 <section id="summary" hidden><h1>Policy summary</h1><p class="quiet" id="summary-context"></p><div class="panel"><label>Editable draft<textarea id="draft"></textarea></label></div><div class="panel"><h2>Supporting evidence</h2><div class="row" id="references"></div></div><button data-go="2">Back to comparison</button></section>
@@ -82,42 +82,21 @@ function renderCatalogue(){
  const container=el('catalogue');container.replaceChildren();catalogueChoices=new Map();mapping=new Map();
  const names=[...new Set(data.map(row=>row.indicator))];
  const norm=value=>value.toLowerCase().trim();
+ const extraNames=names.filter(name=>!catalogue.some(item=>!item.imported && norm(item.name.replace(/ \(RM\)$/,''))===norm(name)));
+ catalogue=catalogue.filter(item=>!item.imported).concat(extraNames.map((name,i)=>({id:'imported-'+i,name,thrust:/GHG emissions/i.test(name)?'Decarbonize Key Sectors':'Additional indicators from this dataset',imported:true})));
  for(const thrust of [...new Set(catalogue.map(item=>item.thrust))]){
   const heading=node('h3',thrust),list=node('ul','');
   for(const [index,item] of catalogue.entries()){
    if(item.thrust!==thrust)continue;
-   const exact=names.filter(name=>norm(name)===norm(item.name));
-   const related=names.filter(name=>(norm(name)==='total ghg emissions' || norm(name)==='ghg emissions') && item.name.startsWith('GHG emissions (CO₂eq)') || norm(name)==='employment' && item.name==='Total employment' || norm(name)==='energy bill' && item.name==='Energy bill (RM)');
-   const possible=[...new Set([...exact,...related])];
-   const line=node('li','','catalogue-entry'),choice=document.createElement('input');
-   choice.type='checkbox';choice.setAttribute('aria-label','Select '+item.name);catalogueChoices.set(index,choice);
-   const label=node('label','','catalogue-choice');label.append(choice,node('span',item.name));
-   const status=node('span','','match-status');
    const expectedUnit=item.name.match(/\((RM|ha|ha\/a|%)\)$/)?.[1];
-   const unitMismatch=expectedUnit && exact.length===1 && data.some(row=>row.indicator===exact[0] && row.basis!=='percent_change' && row.unit!==expectedUnit);
-   let confirmed=exact.length===1 && possible.length===1 && !unitMismatch?exact[0]:null;
-   let needsReview=possible.length>0 && !confirmed;
-   const details=node('div','','match-review');details.hidden=true;
-   const text=node('p','Check whether the suggested imported data matches this framework indicator’s scope, unit and definition.');
-   const select=document.createElement('select');select.setAttribute('aria-label','Imported data for '+item.name);
-   options(select,[['','Choose imported indicator'],...possible.map(name=>[name,name])]);
-   if(possible.length===1)select.value=possible[0];
-   const confirm=node('button','Confirm match');confirm.type='button';
-   const cancel=node('button','Clear match');cancel.type='button';
-   details.append(text,select,confirm,cancel);
-   function refresh(){
-    const rows=confirmed?data.filter(row=>row.indicator===confirmed):[];
-    status.textContent=confirmed?'Data available · '+confirmed:needsReview?'Match needs confirmation':'No data';
-    if(confirmed && !rows.some(row=>row.value!==null))status.textContent='No data · '+confirmed;
-   }
-   confirm.addEventListener('click',()=>{
-    if(!select.value){error('Choose an imported indicator before confirming.');return;}
-    confirmed=select.value;needsReview=false;reviewed=false;details.hidden=true;refresh();error();
-   });
-   cancel.addEventListener('click',()=>{confirmed=null;needsReview=false;select.value='';reviewed=false;details.hidden=true;refresh();});
-   choice.addEventListener('change',()=>{reviewed=false;details.hidden=!(choice.checked && needsReview);});
-   catalogueChoices.set(index,{choice,getMatch:()=>confirmed,needsReview:()=>needsReview});
-   refresh();line.append(label,status,details);list.append(line);
+   const matches=names.filter(name=>norm(name)===norm(item.name) || (expectedUnit==='RM' && norm(name)===norm(item.name.replace(/ \(RM\)$/,''))));
+   const matched=matches.length===1?matches[0]:null;
+   const available=matched && data.some(row=>row.indicator===matched && row.value!==null);
+   const line=node('li','','catalogue-entry'),choice=document.createElement('input');
+   choice.type='checkbox';choice.addEventListener('change',()=>{reviewed=false;});
+   const label=node('label','','catalogue-choice');label.append(choice,node('span',item.name));
+   catalogueChoices.set(index,{choice,getMatch:()=>matched});
+   line.append(label,node('span',available?'Data available':'No data','match-status'));list.append(line);
   }
   container.append(heading,list);
  }
@@ -126,12 +105,11 @@ function applyMapping(){
  const selected=[];
  for(const [index,state] of catalogueChoices){
   if(!state.choice.checked)continue;
-  if(state.needsReview()){error('Confirm the suggested match for '+catalogue[index].name+' before continuing.');return false;}
   selected.push([state.getMatch()||'catalogue:'+catalogue[index].id,{value:String(index)}]);
  }
  if(!selected.length){error('Select at least one indicator to compare.');return false;}
  const names=selected.map(([name])=>name);
- if(new Set(names).size!==names.length){error('The same imported indicator is matched to more than one selected framework indicator. Review the matches.');return false;}
+ if(new Set(names).size!==names.length){error('The same imported indicator is matched to more than one selected framework indicator. Choose one entry for each imported result.');return false;}
  const scenarios=[...new Set(data.map(row=>row.scenario))];
  if(data[0].basis==='percent_change'&&!scenarios.includes(data[0].reference_scenario))scenarios.unshift(data[0].reference_scenario);
  if(scenarios.length<3){error('Add at least three scenarios, including the reference, before comparison.');return false;}
