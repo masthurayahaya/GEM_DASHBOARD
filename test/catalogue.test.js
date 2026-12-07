@@ -44,7 +44,7 @@ test('rejects missing review metadata and unofficial framework IDs', () => {
 });
 
 test('rejects insufficient scenarios and invalid reference', () => {
-  assert.throws(() => draft({ ...payload, text: csv.split('\n').slice(0, 3).join('\n') }), { status: 422 });
+  assert.throws(() => draft({ ...payload, text: csv.split('\n').slice(0, 2).join('\n') }), { status: 422 });
   assert.throws(() => draft({ ...payload, reference: 'Unknown' }), { status: 400 });
 });
 

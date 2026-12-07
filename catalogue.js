@@ -201,7 +201,7 @@ el('officer-sign-out').addEventListener('click', event => busy(event.currentTarg
       centralDataset = null; data = []; comparison = null; trends = []; activeSelections = [];
       reviewed = false; draftKey = ''; requestVersion++;
       el('draft').value = '';
-      for (const id of ['bars','references','catalogue','evidence-results']) el(id).replaceChildren();
+      for (const id of ['bars','references','catalogue','evidence-results','trade-offs','impact-kpis']) el(id).replaceChildren();
       el('current-dataset').hidden = true;
       el('current-dataset-details').textContent = '';
       el('dataset-label').textContent = 'No dataset loaded';
