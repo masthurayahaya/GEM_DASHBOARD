@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GEM Dashboard</title>
+<title>Green Economy Policy Support Toolkit</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
 :root{font:16px/1.55 "DM Sans",system-ui,sans-serif;color:#193b32;background:#f3f7f3;--line:#d8e6dc;--green:#17664f;--ink:#133b30;--muted:#526e61}
@@ -13,22 +13,95 @@ label{display:grid;gap:7px;font-weight:600;font-size:.92rem}#sheet-label[hidden]
 .mapping{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-bottom:20px;min-width:0}.indicator-choice{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:600}.indicator-choice input{width:18px;height:18px;margin:0;accent-color:var(--green)}.mapping select:disabled{opacity:.55}.mapping select{width:100%;min-width:0}.mapping p{margin:0;font-size:.88rem}.bars{display:grid;gap:14px}.bar{display:grid;text-align:left;gap:6px;padding:12px}.bar[aria-pressed=true]{border-color:var(--green);background:#eef7f1}.bar-label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.track{height:11px;background:#e6eee9;border-radius:4px;overflow:hidden}.fill{display:block;height:100%;background:var(--green)}.negative{background:#ad5a32}.diverge{position:relative;height:14px;background:#e6eee9;border-radius:4px}.diverge::after{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #46675a}.diverge .fill{position:absolute;top:0}.zero-label{display:block;text-align:center;color:#46675a;font-size:.85rem}.evidence{border-left:4px solid #398565;border-radius:0 10px 10px 0;padding:16px 20px;background:#edf6ef;margin-top:24px}.evidence p{margin:4px 0 0}.evidence strong{color:#164c3b}#error{color:#972d36;white-space:pre-line}#error:empty{display:none}.foot{margin-top:18px}
 #filters label{flex:1 1 155px;color:#456658}#filters select{width:100%;min-width:0;color:#193b32}#catalogue{padding-top:4px}#preview:not(:empty){border-top:1px solid var(--line);margin-top:24px;padding-top:22px}#preview p{margin:6px 0}
 @media(max-width:600px){header{padding:18px}header #dataset-label{font-size:.8rem}main{padding:20px 16px 48px}nav{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:30px}nav button{padding:10px 8px}.panel{padding:20px}.row{align-items:stretch}.row>label{flex:1 1 100%}#bars svg{min-height:140px}}
+
+body{background:#f4f7f1}
+header{background:#123b2e;padding-block:15px}
+header .mark{background:#c8e89e;border-radius:50%}
+main{max-width:1280px}
+nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:30px}
+nav button{line-height:1.25;min-height:48px}
+[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(24px,5vw,64px);border-radius:24px;background:#143e31;color:#eef6ed}
+.hero h1{color:#fff;font-size:clamp(2.3rem,5.2vw,4.75rem);max-width:12ch}
+.hero .subtitle{color:#d5efa8;font-size:clamp(1.1rem,2vw,1.4rem);font-weight:600}
+.hero .intro{max-width:52ch;color:#dfece2}
+.hero .primary{background:#d5efa8;border-color:#d5efa8;color:#153e31}
+.hero .primary:hover{background:#e3f6c7}
+.hero .actions{margin-top:24px}
+.hero .dataset{background:#214f3f;border:1px solid #57796a;border-radius:16px;padding:24px}
+.hero .dataset h2{color:#fff;margin-top:6px}
+.dataset ul{padding-left:1.15rem;margin:14px 0 0}
+.dataset li+li{margin-top:6px}
+.status{font-size:.79rem;font-weight:700;color:#d5efa8}
+.policy-topics{margin:36px 0 22px}
+.policy-topics>h2{font-family:"DM Serif Display",Georgia,serif;font-size:2rem;font-weight:400}
+.topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.topic-grid button{text-align:left;display:grid;align-content:start;gap:10px;padding:20px;border-radius:15px}
+.topic-grid strong{font-size:1.05rem}
+.topic-grid span{font-weight:400;color:var(--muted)}
+.topic-grid .action{font-weight:700;color:var(--green);font-size:.88rem;margin-top:8px}
+.subnav{margin-bottom:16px}
+.subnav [aria-current]{border-color:var(--green);background:#e7f2e9}
+#bars{display:grid;gap:16px}
+#bars>.panel{margin:0;min-width:0}
+#bars svg{background:#f5faf6;border-radius:12px;display:block}
+#bars .row button{max-width:100%;overflow-wrap:anywhere}
+#generate{margin-top:20px}
+.evidence-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.evidence-records>div{padding:16px;background:#f1f7f2;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.evidence-records p:last-child{margin-bottom:0}
+@media(max-width:900px){.topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:18px}}
+@media(max-width:650px){.hero{grid-template-columns:1fr}.hero .actions{align-items:stretch}.hero h1{max-width:none}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button:first-child{grid-column:1/-1}.topic-grid button{padding:15px}}
+@media(max-width:360px){.topic-grid{grid-template-columns:1fr}}
 </style>
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
-<main><nav aria-label="Prototype workflow"><button data-go="0">Import results</button><button data-go="1">Framework mapping</button><button data-go="2">Compare scenarios</button><button data-go="3">Policy summary</button></nav>
+<main><nav aria-label="Toolkit modules">
+<button type="button" data-go="4">Overview &amp; Policy Explorer</button>
+<button type="button" data-go="2">Impact Assessment</button>
+<button type="button" data-go="5">Trade-offs &amp; Evidence</button>
+<button type="button" data-go="3">Policy Insights</button>
+<button type="button" data-go="0">Data &amp; Framework Management</button>
+</nav>
 <p id="error" role="alert"></p>
-<section id="import"><h1>Import results</h1><p class="quiet">Load a worked example, upload an Excel, CSV or TSV file, or enter rows below.</p>
+<section id="overview">
+ <div class="hero">
+  <div>
+   <h1>Green Economy Policy Support Toolkit</h1>
+   <p class="subtitle">From Model Results to Policy Insights</p>
+   <p class="intro">Compare Malaysia’s modelled green economy scenarios, see how policy options affect key outcomes, and prepare evidence for policy discussions.</p>
+   <div class="row actions"><button type="button" class="primary" data-sample>Explore worked example</button><button type="button" data-go="0">Import results</button></div>
+  </div>
+  <aside class="dataset" aria-labelledby="available-dataset">
+   <span class="status">Illustrative dataset</span>
+   <h2 id="available-dataset">Renewable energy pathways</h2>
+   <p>GEM worked example · 2030 and 2035</p>
+   <ul id="sample-scenarios"></ul>
+  </aside>
+ </div>
+ <div class="policy-topics">
+  <h2>What would you like to assess?</h2>
+  <div class="topic-grid">
+   <button type="button" data-sample="Real GDP"><strong>Economic growth</strong><span>How does real GDP change across the pathways?</span><span class="action">Explore GDP →</span></button>
+   <button type="button" data-sample="GHG emissions"><strong>Climate mitigation</strong><span>How do the pathways affect greenhouse gas emissions?</span><span class="action">Explore emissions →</span></button>
+   <button type="button" data-sample="System energy cost"><strong>Energy transition</strong><span>How do system-wide energy costs compare?</span><span class="action">Explore energy costs →</span></button>
+   <button type="button" data-sample="Employment"><strong>Social outcomes</strong><span>What do the available results show about employment?</span><span class="action">Explore employment →</span></button>
+  </div>
+ </div>
+ <div class="panel" id="current-dataset" hidden><h2>Current session</h2><p id="current-dataset-details"></p><button type="button" data-go="1">Review indicator selection</button></div>
+</section>
+<section id="import" hidden><h1>Data &amp; Framework Management</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0" aria-current="page">Import results</button><button type="button" data-go="1">Framework mapping</button></div><p class="quiet">Load a worked example, upload an Excel, CSV or TSV file, or enter rows below.</p>
 <div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
 <div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>Excel, CSV or TSV file<input id="file" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label><label id="sheet-label" hidden>Worksheet<select id="sheet"></select></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
-<section id="mapping" hidden><h1>Choose indicators</h1><p class="quiet">Select indicators from the framework for your comparison. The list also includes additional indicators from your dataset.</p><div class="panel"><h2>Green Economy Framework</h2><p>Indicators are grouped by strategic thrust. Indicators without matching results will show No data.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
-<section id="compare" hidden><h1>Compare scenarios</h1><p id="question" class="quiet"></p><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label></div></div>
-<div id="bars" aria-live="polite"></div><button class="primary" id="generate">Analyse</button></section>
-<section id="summary" hidden><h1>Policy summary</h1><p class="quiet" id="summary-context"></p><div class="panel"><label>Editable draft<textarea id="draft"></textarea></label></div><div class="panel"><h2>Supporting evidence</h2><div class="row" id="references"></div></div><button data-go="2">Back to comparison</button></section>
+<section id="mapping" hidden><h1>Framework mapping</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0">Import results</button><button type="button" data-go="1" aria-current="page">Framework mapping</button></div><p class="quiet">Select indicators from the framework for your comparison. The list also includes additional indicators from your dataset.</p><div class="panel"><h2>Green Economy Framework</h2><p>Indicators are grouped by strategic thrust. Indicators without matching results will show No data.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
+<section id="compare" hidden><h1>Impact Assessment</h1><p id="question" class="quiet"></p><div id="assessment-empty" class="panel"><p>Load results and select indicators to compare the baseline and two alternatives.</p><button type="button" data-sample>Explore worked example</button> <button type="button" data-go="0">Import results</button></div><div id="assessment-ready" hidden><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label></div></div>
+<div id="bars" aria-live="polite"></div><div class="row"><button class="primary" id="generate" disabled>Draft policy summary</button><button type="button" data-go="5">Review evidence</button></div></div></section>
+<section id="evidence-page" hidden><h1>Trade-offs &amp; Evidence</h1><p class="quiet">Review the modelled values, sources, and assumptions that support the selected comparison.</p><div class="panel"><h2>Trade-off analysis</h2><p class="quiet">Planned. Use the scenario evidence below to discuss trade-offs between outcomes.</p></div><div id="evidence-results"></div><button type="button" data-go="2">Back to assessment</button></section>
+<section id="summary" hidden><h1>Policy Insights</h1><p class="quiet">Review and edit the draft summary before sharing it.</p><div class="panel" id="summary-empty"><p>Complete an impact assessment to draft a policy summary.</p><button type="button" data-go="2">Open Impact Assessment</button></div><div id="summary-ready" hidden><p class="quiet" id="summary-context"></p><div class="panel"><label>Editable draft<textarea id="draft"></textarea></label></div><div class="panel"><h2>Supporting evidence</h2><div class="row" id="references"></div></div><button data-go="2">Back to comparison</button></div></section>
 </main>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
-const pages = ['import','mapping','compare','summary'];
+const pages = ['import','mapping','compare','summary','overview','evidence-page'];
 const sampleIndicators = [
  ['GHG emissions','MtCO₂e','Climate mitigation','Annual greenhouse gas emissions'],
  ['System energy cost','RM bn','Energy affordability','Annual system-wide energy cost'],
@@ -56,7 +129,7 @@ function openPage(index, focus=true) {
  error();
  for(const [i,id] of pages.entries()) el(id).hidden=i!==index;
  for(const button of document.querySelectorAll('nav [data-go]')) {
-  if(Number(button.dataset.go)===index) button.setAttribute('aria-current','step');
+  if(Number(button.dataset.go)===(index===1?0:index)) button.setAttribute('aria-current','page');
   else button.removeAttribute('aria-current');
  }
  if(focus) {
@@ -70,11 +143,19 @@ function options(select, choices) {
   const option=node('option',label); option.value=value; return option;
  }));
 }
-function start(records, illustrative) {
+function start(records, illustrative, indicator='') {
  if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return;}
  comparison=null;requestVersion++;data=records;sampleLoaded=illustrative;reviewed=false;draftKey='';el('draft').value='';
  el('dataset-label').textContent=illustrative?'Illustrative sample data':'Imported data · current session';
  renderCatalogue();
+ const scenarios=[...new Set(records.flatMap(row=>[row.reference_scenario,row.scenario]).filter(Boolean))];
+ const years=[...new Set(records.map(row=>row.year))].sort();
+ el('current-dataset-details').textContent=el('dataset-label').textContent+' · '+scenarios.join(', ')+' · '+years.join(', ');
+ el('current-dataset').hidden=false;
+ if(indicator) {
+  const match=[...catalogueChoices.values()].find(entry=>entry.getMatch()===indicator);
+  if(match) match.choice.checked=true;
+ }
  openPage(1);
 }
 function scenarioSet(){return ['baseline','first','second'].map(id=>el(id).value);}
@@ -119,7 +200,8 @@ function applyMapping(){
  const years=[...new Set(data.map(row=>row.year))].sort(),previous=el('year').value;
  options(el('year'),years.map(year=>[year,year]));el('year').value=years.includes(previous)?previous:years[0];
  activeSelections=selected;
-
+ el('assessment-empty').hidden=true;
+ el('assessment-ready').hidden=false;
  reviewed=true;return true;
 }
 let comparison=null, trends=[], requestVersion=0;
@@ -185,7 +267,7 @@ function renderIndicator(name,label,position) {
    svg.setAttribute('aria-label',label+' over time, '+[...unitSet].join(', '));
    svg.style.width='100%';svg.style.height='auto';
    const add=(tag,attrs,text)=>{const item=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))item.setAttribute(key,String(value));if(text!==undefined)item.textContent=text;svg.append(item);return item;};
-   for(let i=0;i<=4;i++){const value=min+(max-min)*i/4,py=y(value);add('line',{x1:left,y1:py,x2:width-right,y2:py,stroke:'#d5e4dc'});add('text',{x:left-8,y:py+4,'text-anchor':'end','font-size':12,fill:'#46675a'},fmt.format(value));}
+   for(let i=0;i<=4;i++){const value=min+(max-min)*i/4,py=y(value);add('line',{x1:left,y1:py,x2:width-right,y2:py,stroke:'#d5e4dc'});add('text',{x:left-8,y:py+4,'text-anchor':'end','font-size':16,fill:'#46675a'},fmt.format(value));}
    series.forEach((item,i)=>add('text',{x:x(i),y:height-10,'text-anchor':'middle','font-size':12,fill:'#46675a'},item.year));
    const colors=['#46675a','#176149','#a75126'],dashes=['6 4','','2 3'];
    scenarios.forEach((scenario,index)=>{
@@ -206,6 +288,32 @@ function renderIndicator(name,label,position) {
  chart.append(legend);
  showEvidence(evidence,label,1,rows);
  return panel;
+}
+function openEvidence() {
+ openPage(5);
+ const container=el('evidence-results');
+ container.replaceChildren();
+ if(!comparison || el('generate').disabled || !reviewed) {
+  const panel=node('div','','panel');
+  panel.append(node('h2','Scenario evidence'),node('p','Load results and complete an impact assessment to see the evidence here.'));
+  container.append(panel);
+  return;
+ }
+ for(const [name,selection] of activeSelections) {
+  const item=compareResult(name);
+  const panel=node('div','','panel');
+  panel.append(node('h2',catalogue[Number(selection.value)].name),node('p',comparison.year+(item.incompatible?' · Incompatible units':comparison.basis==='percent_change'?' · Percentage change from '+comparison.scenarios[0]:''),'quiet'));
+  const records=node('div','','evidence-records');
+  item.rows.forEach((record,index)=>{
+   const card=node('div','');
+   card.append(node('strong',comparison.scenarios[index]),node('p',record.value==null?'No data':fmt.format(record.value)+' '+record.unit));
+   if(record.source)card.append(node('p',record.source,'quiet'));
+   if(record.assumptions)card.append(node('p',record.assumptions,'quiet'));
+   records.append(card);
+  });
+  panel.append(records);
+  container.append(panel);
+ }
 }
 function beginSummary() {
  if(!comparison){error('Select a valid comparison first.');return;}
@@ -251,6 +359,8 @@ function beginSummary() {
   button.addEventListener('click',()=>{openPage(2); el('indicator-chart-'+index).querySelector('h2').focus();});
   return button;
  }));
+ el('summary-empty').hidden=true;
+ el('summary-ready').hidden=false;
  openPage(3);
 }
 async function loadCatalogue(){
@@ -263,7 +373,12 @@ async function loadCatalogue(){
  } catch(e){el('catalogue').textContent=e.message;error('The framework catalogue could not be loaded. Reload the page and try again.');}
 }
 loadCatalogue();
-el('sample').addEventListener('click',()=>start(Object.entries(sample).flatMap(([year,rows])=>rows.flatMap((values,i)=>values.map((value,j)=>({scenario:names[j],year,indicator:sampleIndicators[i][0],unit:sampleIndicators[i][1],value,source:'Illustrative GEM scenario workbook',assumptions:assumptions[j]})))),true));
+function loadExample(indicator='') { start(Object.entries(sample).flatMap(([year,rows])=>rows.flatMap((values,i)=>values.map((value,j)=>({scenario:names[j],year,indicator:sampleIndicators[i][0],unit:sampleIndicators[i][1],value,source:'Illustrative GEM scenario workbook',assumptions:assumptions[j]})))),true,indicator); }
+el('sample-scenarios').replaceChildren(...names.map(name=>node('li',name)));
+el('sample').addEventListener('click',()=>loadExample());
+for(const button of document.querySelectorAll('[data-sample]')) {
+ button.addEventListener('click',()=>loadExample(button.dataset.sample));
+}
 let workbook=null, fileVersion=0, xlsxLoader=null;
 function clearImport(){
  pending=null;el('accept').hidden=true;el('preview').replaceChildren();el('input').value='';
@@ -334,11 +449,20 @@ el('filters').addEventListener('change',()=>updateComparison());
 el('generate').addEventListener('click',beginSummary);
 for(const button of document.querySelectorAll('[data-go]')) button.addEventListener('click',()=>{
  const index=Number(button.dataset.go);
- if(index>0 && !data.length){error('Load an example or import results first.');return;}
- if(index>1 && !reviewed){error('Review the indicator mapping before comparing.');return;}
- if(index===3){if(!comparison || el('generate').disabled){error('Select a valid comparison first.');return;}beginSummary();return;}
+ if(index===5){openEvidence();return;}
+ if(index===1 && !data.length){error('Load an example or import results first.');return;}
+ if(index===3){
+  if(comparison && reviewed && !el('generate').disabled){beginSummary();return;}
+  el('summary-empty').hidden=false;
+  el('summary-ready').hidden=true;
+ }
+ if(index===2){
+  el('assessment-empty').hidden=reviewed;
+  el('assessment-ready').hidden=!reviewed;
+  if(!reviewed)el('question').textContent='';
+ }
  openPage(index);
- if(index===2)updateComparison();
+ if(index===2 && reviewed)updateComparison();
 });
-openPage(0,false);
+openPage(4,false);
 </script></html>
