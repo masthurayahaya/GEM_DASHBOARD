@@ -53,6 +53,20 @@ nav button{line-height:1.25;min-height:48px}
 @media(max-width:900px){.topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:18px}}
 @media(max-width:650px){.hero{grid-template-columns:1fr}.hero .actions{align-items:stretch}.hero h1{max-width:none}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button:first-child{grid-column:1/-1}.topic-grid button{padding:15px}}
 @media(max-width:360px){.topic-grid{grid-template-columns:1fr}}
+
+.catalogue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:16px 0}
+.dataset-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#f6faf6;min-width:0;overflow-wrap:anywhere}
+.dataset-card p{margin:8px 0}
+.dataset-card .row{align-items:center}
+.dataset-status{font-size:.8rem;font-weight:700;border-radius:99px;padding:4px 9px;background:#edf0f2;color:#334955}
+.dataset-status[data-state=Approved]{background:#d9f0dc;color:#174b2a}
+.dataset-status[data-state=Unverified]{background:#f9ebcd;color:#66430e}
+#officer-sign-in input,#dataset-metadata input,#review-fields select{width:100%;min-width:0}
+#officer-sign-in label,#dataset-metadata label,#review-fields label{flex:1 1 180px}
+#dataset-review fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:14px}
+#dataset-review legend{font-weight:700}
+#dataset-review textarea{min-height:64px}
+#central-message{white-space:pre-line}
 </style>
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
 <main><nav aria-label="Toolkit modules">
@@ -69,7 +83,7 @@ nav button{line-height:1.25;min-height:48px}
    <h1>Green Economy Policy Support Toolkit</h1>
    <p class="subtitle">From Model Results to Policy Insights</p>
    <p class="intro">Compare Malaysia’s modelled green economy scenarios, see how policy options affect key outcomes, and prepare evidence for policy discussions.</p>
-   <div class="row actions"><button type="button" class="primary" data-sample>Explore worked example</button><button type="button" data-go="0">Import results</button></div>
+   <div class="row actions"><button type="button" class="primary" data-sample>Explore worked example</button><button type="button" data-go="0">Import results</button><button type="button" data-go="0" data-catalogue-link>Browse central datasets</button></div>
   </div>
   <aside class="dataset" aria-labelledby="available-dataset">
    <span class="status">Illustrative dataset</span>
@@ -90,8 +104,22 @@ nav button{line-height:1.25;min-height:48px}
  <div class="panel" id="current-dataset" hidden><h2>Current session</h2><p id="current-dataset-details"></p><button type="button" data-go="1">Review indicator selection</button></div>
 </section>
 <section id="import" hidden><h1>Data &amp; Framework Management</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0" aria-current="page">Import results</button><button type="button" data-go="1">Framework mapping</button></div><p class="quiet">Load a worked example, upload an Excel, CSV or TSV file, or enter rows below.</p>
+<div class="panel" id="central-catalogue" tabindex="-1">
+ <h2>Central dataset catalogue</h2>
+ <p class="quiet">Sign in to explore centrally maintained datasets and their version history.</p>
+ <p id="central-message" role="status"></p>
+ <form id="officer-sign-in" class="row">
+  <label>Officer email<input name="email" type="email" autocomplete="username" required></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary">Sign in</button>
+ </form>
+ <div id="officer-session" hidden><div class="row"><p id="officer-role"></p><button type="button" id="officer-sign-out">Sign out</button></div>
+  <div id="dataset-list" class="catalogue-grid"></div>
+  <div id="dataset-detail" hidden></div>
+ </div>
+</div>
 <div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
-<div class="panel"><h2>Import your own results</h2><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>Excel, CSV or TSV file<input id="file" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label><label id="sheet-label" hidden>Worksheet<select id="sheet"></select></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button></div></section>
+<div class="panel"><h2>Import your own results</h2><p class="quiet">Personal results are unverified and available only in your current session. Technical officers can separately submit validated results to the central catalogue.</p><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>Excel, CSV or TSV file<input id="file" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label><label id="sheet-label" hidden>Worksheet<select id="sheet"></select></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button><button type="button" class="foot" id="review-central-import" hidden>Prepare a central dataset version</button></div><form id="dataset-review" class="panel" hidden><h2>Review a central dataset version</h2><p id="review-message" role="status"></p><div class="row" id="dataset-metadata"><label>Dataset key<input name="key" required maxlength="64" pattern="[a-z0-9][a-z0-9\-]{0,63}"></label><label>Dataset name<input name="name" required maxlength="160"></label><label>Source or reference<input name="source" required maxlength="1000"></label></div><div id="review-fields"></div><button class="primary">Save as unverified</button></form></section>
 <section id="mapping" hidden><h1>Framework mapping</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0">Import results</button><button type="button" data-go="1" aria-current="page">Framework mapping</button></div><p class="quiet">Select indicators from the framework for your comparison. The list also includes additional indicators from your dataset.</p><div class="panel"><h2>Green Economy Framework</h2><p>Indicators are grouped by strategic thrust. Indicators without matching results will show No data.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
 <section id="compare" hidden><h1>Impact Assessment</h1><p id="question" class="quiet"></p><div id="assessment-empty" class="panel"><p>Load results and select indicators to compare the baseline and two alternatives.</p><button type="button" data-sample>Explore worked example</button> <button type="button" data-go="0">Import results</button></div><div id="assessment-ready" hidden><div class="panel"><div class="row" id="filters"><label>Baseline<select id="baseline"></select></label><label>Alternative A<select id="first"></select></label><label>Alternative B<select id="second"></select></label><label>Reporting year<select id="year"></select></label></div></div>
 <div id="bars" aria-live="polite"></div><div class="row"><button class="primary" id="generate" disabled>Draft policy summary</button><button type="button" data-go="5">Review evidence</button></div></div></section>
@@ -117,6 +145,7 @@ const sample = {
 const assumptions = ['Reference policy settings.','Faster utility-scale solar deployment.','A mix of renewable generation technologies.'];
 const fmt = new Intl.NumberFormat('en-MY',{maximumFractionDigits:4});
 const signed = new Intl.NumberFormat('en-MY',{signDisplay:'exceptZero',maximumFractionDigits:4});
+let centralDataset = null;
 let data = [], mapping = new Map(), chosenIndicators = new Map(), catalogueChoices = new Map(), activeSelections = [], reviewed = false, sampleLoaded = false, draftKey = '', pending = null;
 function node(tag, text, className) {
  const item=document.createElement(tag);
@@ -143,10 +172,12 @@ function options(select, choices) {
   const option=node('option',label); option.value=value; return option;
  }));
 }
-function start(records, illustrative, indicator='') {
- if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return;}
+function start(records, illustrative, indicator='', dataset=null) {
+ if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return false;}
  comparison=null;requestVersion++;data=records;sampleLoaded=illustrative;reviewed=false;draftKey='';el('draft').value='';
- el('dataset-label').textContent=illustrative?'Illustrative sample data':'Imported data · current session';
+ centralDataset=dataset;
+ if(dataset) for(const id of ['baseline','first','second','year']) el(id).value='';
+ el('dataset-label').textContent=dataset?dataset.status+' · '+dataset.name+' v'+dataset.version:illustrative?'Illustrative sample data':'Unverified · personal session';
  renderCatalogue();
  const scenarios=[...new Set(records.flatMap(row=>[row.reference_scenario,row.scenario]).filter(Boolean))];
  const years=[...new Set(records.map(row=>row.year))].sort();
@@ -157,24 +188,27 @@ function start(records, illustrative, indicator='') {
   if(match) match.choice.checked=true;
  }
  openPage(1);
+ return true;
 }
 function scenarioSet(){return ['baseline','first','second'].map(id=>el(id).value);}
 function renderCatalogue(){
  const container=el('catalogue');container.replaceChildren();catalogueChoices=new Map();mapping=new Map();
  const names=[...new Set(data.map(row=>row.indicator))];
  const norm=value=>value.toLowerCase().trim();
- const extraNames=names.filter(name=>!catalogue.some(item=>!item.imported && norm(item.name.replace(/ \(RM\)$/,''))===norm(name)));
+ const savedMappings=new Map(Object.entries(centralDataset?.mappings || {}));
+ const mappedNames=new Map([...savedMappings].map(([name,id])=>[id,name]));
+ const extraNames=names.filter(name=>!savedMappings.has(name) && !catalogue.some(item=>!item.imported && !mappedNames.has(item.id) && norm(item.name.replace(/ \(RM\)$/,''))===norm(name)));
  catalogue=catalogue.filter(item=>!item.imported).concat(extraNames.map((name,i)=>({id:'imported-'+i,name,thrust:/GHG emissions/i.test(name)?'Decarbonize Key Sectors':'Additional indicators from this dataset',imported:true})));
  for(const thrust of [...new Set(catalogue.map(item=>item.thrust))]){
   const heading=node('h3',thrust),list=node('ul','');
   for(const [index,item] of catalogue.entries()){
    if(item.thrust!==thrust)continue;
    const expectedUnit=item.name.match(/\((RM|ha|ha\/a|%)\)$/)?.[1];
-   const matches=names.filter(name=>norm(name)===norm(item.name) || (expectedUnit==='RM' && norm(name)===norm(item.name.replace(/ \(RM\)$/,''))));
+   const matches=mappedNames.has(item.id)?[mappedNames.get(item.id)]:names.filter(name=>!savedMappings.has(name) && (norm(name)===norm(item.name) || (expectedUnit==='RM' && norm(name)===norm(item.name.replace(/ \(RM\)$/,'')))));
    const matched=matches.length===1?matches[0]:null;
    const available=matched && data.some(row=>row.indicator===matched && row.value!==null);
    const line=node('li','','catalogue-entry'),choice=document.createElement('input');
-   choice.type='checkbox';choice.addEventListener('change',()=>{reviewed=false;});
+   choice.type='checkbox';choice.checked=mappedNames.has(item.id);choice.addEventListener('change',()=>{reviewed=false;});
    const label=node('label','','catalogue-choice');label.append(choice,node('span',item.name));
    catalogueChoices.set(index,{choice,getMatch:()=>matched});
    line.append(label,node('span',available?'Data available':'No data','match-status'));list.append(line);
@@ -191,7 +225,7 @@ function applyMapping(){
  if(!selected.length){error('Select at least one indicator to compare.');return false;}
  const names=selected.map(([name])=>name);
  if(new Set(names).size!==names.length){error('The same imported indicator is matched to more than one selected framework indicator. Choose one entry for each imported result.');return false;}
- const scenarios=[...new Set(data.map(row=>row.scenario))];
+ const scenarios=centralDataset?centralDataset.scenarios.map(scenario=>scenario.name):[...new Set(data.map(row=>row.scenario))];
  if(data[0].basis==='percent_change'&&!scenarios.includes(data[0].reference_scenario))scenarios.unshift(data[0].reference_scenario);
  if(scenarios.length<3){error('Add at least three scenarios, including the reference, before comparison.');return false;}
  for(const [index,id] of ['baseline','first','second'].entries()){
@@ -224,7 +258,7 @@ async function updateComparison() {
  }catch(e){if(version===requestVersion){comparison=null;el('bars').replaceChildren();error(e.message||'Comparison failed.');}}
 }
 function compareResult(name){return comparison.results.find(result=>result.indicator===name);}
-function question() {return sampleLoaded?'How do two renewable energy pathways compare with the baseline?':'How do the selected alternatives compare with the baseline?';}
+function question() {return centralDataset?centralDataset.name+' · v'+centralDataset.version+' · '+centralDataset.status:sampleLoaded?'How do two renewable energy pathways compare with the baseline?':'How do the selected alternatives compare with the baseline?';}
 function showEvidence(evidence,label,index,rows) {
  const record=rows[index];
  const val=record?.value==null?'No data':fmt.format(record.value)+' '+record.unit;
@@ -465,4 +499,4 @@ for(const button of document.querySelectorAll('[data-go]')) button.addEventListe
  if(index===2 && reviewed)updateComparison();
 });
 openPage(4,false);
-</script></html>
+</script><script src="/catalogue.js" defer></script></html>
