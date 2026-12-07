@@ -164,20 +164,17 @@ nav button{line-height:1.25;min-height:48px}
 <section id="evidence-page" hidden><h1>Trade-offs &amp; Evidence</h1><p class="quiet">Review the modelled values, sources, and assumptions that support the selected comparison.</p><div id="trade-offs"></div><div id="evidence-results"></div><button type="button" data-go="2">Back to assessment</button></section>
 <section id="summary" hidden><h1>Policy Insights</h1><p class="quiet">Review the evidence and edit the draft before sharing it. Human review is required.</p><div class="panel" id="summary-empty"><p>Complete an impact assessment to draft a policy summary.</p><button type="button" data-go="2">Open Impact Assessment</button></div><div id="summary-ready" hidden><p class="quiet" id="summary-context"></p><div class="panel">
  <h2>Structured policy assessment</h2>
- <p class="quiet" id="insight-privacy"></p>
- <button type="button" class="primary" id="generate-insights">Generate AI-assisted draft</button>
- <p id="insight-status" role="status" class="foot"></p>
+ <p class="quiet">The toolkit drafts a brief from the assessment you selected. Edit the draft as needed and check the cited results before sharing.</p>
  <div id="insight-sections"></div>
 </div>
 <div class="panel">
  <h2>Ask about this assessment</h2>
- <p class="quiet">Ask about documented drivers, economic or social outcomes, emissions, limitations, or trade-offs. Questions stay in this browser.</p>
+ <p class="quiet">Ask about documented drivers, economic or social outcomes, emissions, limitations, or trade-offs. Answers use the selected results and documented assumptions. Questions stay in this browser.</p>
  <form class="row" id="insight-question-form">
   <label>Policy question<input id="insight-question" maxlength="400" placeholder="Why are emissions projected to decline?" required></label>
   <button type="submit">Ask about the evidence</button>
  </form>
- <p id="insight-answer-status" role="status" class="foot"></p>
- <div id="insight-answer"></div>
+ <div id="insight-answer" class="foot" aria-live="polite"></div>
 </div>
 <div class="panel"><details><summary>Deterministic summary</summary><label>Editable deterministic draft<textarea id="draft"></textarea></label></details></div><div class="panel"><h2>Supporting evidence</h2><div class="row" id="references"></div></div><button data-go="2">Back to comparison</button></div></section>
 </main>

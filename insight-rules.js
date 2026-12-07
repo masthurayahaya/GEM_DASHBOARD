@@ -30,19 +30,50 @@ function sectionCandidates(section, cards, focusYear) {
  return atFocus;
 }
 
-function validateInsightSelection(output, sections, cards, year) {
- if (!output || typeof output !== 'object' || Array.isArray(output) ||
-     Object.keys(output).length !== sections.length) throw Error('Invalid evidence selection');
- const selection = {};
- for (const section of sections) {
-  const ids = output[section];
-  const allowed = new Set(sectionCandidates(section, cards, year).map(card => card.id));
-  if (!Array.isArray(ids) || ids.length > 2 || new Set(ids).size !== ids.length ||
-      ids.some(id => typeof id !== 'string' || !allowed.has(id)) ||
-      (allowed.size > 0 && ids.length === 0)) throw Error('Invalid evidence selection');
-  selection[section] = ids;
+function evidenceDirection(card) {
+ const value = card.change.reportedChange ?? card.change.percentagePoints ?? card.change.difference;
+ return value === null || !card.metadata.direction ? 0 : Math.sign(value) * card.metadata.direction;
+}
+
+function competingPair(cards, focusYear) {
+ const comparable = cards.filter(card => card.year === focusYear && evidenceDirection(card));
+ for (const benefit of comparable.filter(card => evidenceDirection(card) > 0)) {
+  const cost = comparable.find(card => evidenceDirection(card) < 0 &&
+   card.projected.scenario === benefit.projected.scenario && card.baseline.scenario === benefit.baseline.scenario &&
+   card.item !== benefit.item);
+  if (cost) return [benefit, cost];
  }
- return selection;
+ return [];
+}
+
+function selectEvidence(section, cards, focusYear) {
+ const candidates = sectionCandidates(section, cards, focusYear);
+ if (['executive','tradeoffs'].includes(section)) {
+  const pair = competingPair(candidates, focusYear);
+  if (pair.length) return pair;
+ }
+ const selected = candidates.slice(0, 1);
+ if (candidates.length > 1) {
+  const first = candidates[0];
+  const another = candidates.slice(1).find(card => section === 'assumptions' ?
+   card.projected.scenario !== first.projected.scenario :
+   card.item !== first.item || card.year !== first.year);
+  selected.push(another || candidates[1]);
+ }
+ return selected;
+}
+
+function tradeOffBrief(cards, basis, format) {
+ if (cards.length !== 2 || competingPair(cards, cards[0].year).length !== 2) return '';
+ const [benefit, cost] = cards;
+ const effects = cards.map(card => card.metadata.label + ' changes by ' +
+  format(card.change, card.projected.unit) + ' [' + card.id + ']');
+ const context = basis === 'percent_change' ? 'The source reports that, under ' : 'Under ';
+ return context + benefit.projected.scenario + ' in ' + benefit.year + ', ' + effects[0] +
+  ' while ' + effects[1] + ', compared with ' + benefit.baseline.scenario + '. ' +
+  'This supports the objective associated with ' + benefit.metadata.label +
+  ' and works against the objective associated with ' + cost.metadata.label +
+  '. Review the assumptions behind both results before weighing the trade-off.';
 }
 
 function questionTopic(question) {
@@ -59,5 +90,5 @@ function questionTopic(question) {
 }
 
 if (typeof module !== 'undefined') module.exports = {
- insightSections, insightTopics, insightCards, sectionCandidates, validateInsightSelection, questionTopic
+ insightSections, insightTopics, insightCards, sectionCandidates, selectEvidence, competingPair, tradeOffBrief, questionTopic
 };
