@@ -380,6 +380,7 @@ function openEvidence(focus = true) {
     for (const year of years) {
       const result = trends.find(entry => entry.year === year).results[index];
       const block = node('details', '');
+      block.id = 'evidence-' + index + '-' + year;
       block.open = year === comparison.year;
       block.append(node('summary', year + (year === comparison.year ? ' · Reporting year' : ' · Horizon endpoint')));
       const grid = node('div', '', 'evidence-records');
