@@ -27,8 +27,8 @@ function prepare(body) {
  return { sections, cards, result };
 }
 
-async function modelSelection({ sections, cards, result }, env = process.env) {
- const token = env.AI_GATEWAY_API_KEY || env.VERCEL_OIDC_TOKEN;
+async function modelSelection({ sections, cards, result }, env = process.env, runtimeToken = '') {
+ const token = env.AI_GATEWAY_API_KEY || runtimeToken || env.VERCEL_OIDC_TOKEN;
  if (!token || env.GEM_ILLUSTRATIVE_AI !== 'enabled') throw Error('Insights service not configured');
  const allowed = Object.fromEntries(sections.map(section => [
   section, sectionCandidates(section, cards, result.year).map(card => card.id)
@@ -67,9 +67,9 @@ module.exports = async function handler(req, res) {
  let input;
  try { input = prepare(req.body); }
  catch { return res.status(400).json({ error: 'Only built-in illustrative evidence selections are accepted.' }); }
- try { return res.status(200).json({ selection: await modelSelection(input) }); }
+ try { return res.status(200).json({ selection: await modelSelection(input, process.env, req.headers['x-vercel-oidc-token']) }); }
  catch (error) {
-  console.warn('Illustrative insights unavailable', /^Gateway HTTP \d{3}$/.test(error.message) ? error.message : error.name);
+  console.warn('Illustrative insights unavailable', /^Gateway HTTP \d{3}$/.test(error.message) ? error.message : error.message === 'Insights service not configured' ? 'missing server credentials or preview flag' : 'provider output did not pass validation');
   return res.status(503).json({ error: 'AI selection is unavailable. The deterministic summary remains available.' });
  }
 };
