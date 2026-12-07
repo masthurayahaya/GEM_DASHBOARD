@@ -66,7 +66,7 @@ function selectEvidence(section, cards, focusYear) {
 function tradeOffBrief(cards, basis, format) {
  if (cards.length !== 2 || competingPair(cards, cards[0].year).length !== 2) return '';
  const [benefit, cost] = cards;
- const effects = cards.map(card => card.metadata.label + ' changes by ' +
+ const effects = cards.map(card => 'the change in ' + card.metadata.label + ' is ' +
   format(card.change, card.projected.unit) + ' [' + card.id + ']');
  const context = basis === 'percent_change' ? 'The source reports that, under ' : 'Under ';
  return context + benefit.projected.scenario + ' in ' + benefit.year + ', ' + effects[0] +
