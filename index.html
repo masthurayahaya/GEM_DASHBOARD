@@ -325,9 +325,9 @@ el('sample').addEventListener('click',()=>loadExample());
 for(const button of document.querySelectorAll('[data-sample]')) {
  button.addEventListener('click',()=>loadExample(button.dataset.sample));
 }
-let workbook=null, fileVersion=0, xlsxLoader=null;
+let workbook=null, fileVersion=0, validationVersion=0, xlsxLoader=null;
 function clearImport(){
- pending=null;el('accept').hidden=true;el('preview').replaceChildren();el('input').value='';
+ validationVersion++;pending=null;el('accept').hidden=true;el('preview').replaceChildren();el('input').value='';
 }
 function loadExcelLibrary(){
  if(window.XLSX)return Promise.resolve(window.XLSX);
@@ -373,13 +373,15 @@ el('file').addEventListener('change',async()=>{
  finally{if(version===fileVersion)el('validate').disabled=false;}
 });
 el('sheet').addEventListener('change',showWorksheet);
-el('input').addEventListener('input',()=>{pending=null;el('accept').hidden=true;el('preview').replaceChildren();});
+el('input').addEventListener('input',()=>{validationVersion++;pending=null;el('accept').hidden=true;el('preview').replaceChildren();});
 el('validate').addEventListener('click',async()=>{
+ const version=++validationVersion;
  error(); pending=null; el('accept').hidden=true; el('preview').replaceChildren();
  if(!el('input').value.trim()){error('Choose a file or enter data before validating.');return;}
  try {
   const response=await fetch('/api/validate-import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:el('input').value})});
   const result=await response.json();
+  if(version!==validationVersion)return;
   if(!response.ok) throw Error(result.error||'Validation failed.');
   const preview=el('preview');
   preview.append(node('h2','Validation preview'),node('p',result.records.length+' valid rows · '+result.errors.length+' errors · '+result.warnings.length+' notices'));
@@ -387,7 +389,7 @@ el('validate').addEventListener('click',async()=>{
   for(const record of result.records.slice(0,10)) preview.append(node('p',record.scenario+' · '+record.year+' · '+record.indicator+' · '+(record.value===null?'No data':record.value+' '+record.unit)+' · '+record.source));
   if(result.records.length>10) preview.append(node('p','Showing the first 10 valid rows.'));
   if(!result.errors.length){pending=result.records;el('accept').hidden=false;}
- } catch(e){error(e.message||'Could not reach validation. Try again.');}
+ } catch(e){if(version===validationVersion)error(e.message||'Could not reach validation. Try again.');}
 });
 el('accept').addEventListener('click',()=>{if(pending)start(pending,false);});
 el('apply').addEventListener('click',()=>{if(applyMapping()){openPage(2);updateComparison();}});
