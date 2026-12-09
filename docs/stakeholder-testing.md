@@ -2,7 +2,7 @@
 
 ## Setup
 
-Use the same illustrative results, source notes, questions and answer key in both the report-and-Excel and toolkit tasks. Prepare the report condition as a static table and assumptions sheet derived from the fixture, or use the same approved study-report extract in both conditions. Give each participant a short orientation, alternate which condition is first, and use comparable tasks to reduce learning effects. Record anonymous participant codes and role. Collect actual responses only.
+Use the same illustrative results, source notes, questions and answer key in both the report-and-Excel and toolkit tasks. For the report condition use the [illustrative study-report extract](illustrative-study-report.md) and open the demonstration CSV in Excel. If using approved real material later, use the same observations and assumptions in both conditions. Give each participant a short orientation, alternate which condition is first, and use comparable tasks to reduce learning effects. Record anonymous participant codes and role. Collect actual responses only.
 
 ## Technical officers
 

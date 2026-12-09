@@ -10,12 +10,14 @@ The officer route handlers were exercised against real preview Neon with synthet
 
 Phase 4 replaced live AI with deterministic drafting. The applicable checks verify numeric consistency, evidence links, documented assumptions and unsupported conclusions. A generative inference test is outside the shipped feature set.
 
-## Browser and release checklist
+## Preview browser check
 
-- Open the Vercel preview for the Phase 5 Git commit and confirm the dashboard and worked example load.
+Chrome opened the Phase 5 deployment. The CSV file-picker path returned 30 valid rows with no errors or notices. The worked example rendered the emissions chart and showed the 2030 Solar expansion value of 82 MtCO₂e and a change of −18% against baseline. Its draft citation opened the 2030 source observation and assumptions. Desktop and narrower Chrome navigation layouts were checked. The native file picker did not complete the TSV path, so TSV and Excel browser picker checks and a signed-in browser walkthrough remain open. TSV and Excel data were checked separately as described above.
+
+## Release checklist
+
 - At desktop and narrow viewport sizes, check navigation, filters, readable values, chart scrolling and keyboard focus.
-- Run the CSV, TSV and XLSX file-picking paths and check that the validation preview matches the walkthrough. Run one complete signed-in catalogue workflow.
-- Compare chart labels and observations with the fixture. Open a Policy Insights citation and verify the matching year, values and source.
+- Complete the TSV and XLSX file-picking paths and one signed-in catalogue walkthrough.
 - Record remaining defects separately from stakeholder findings. Use the [stakeholder protocol](stakeholder-testing.md) for actual acceptance testing.
 - Keep production on the reviewed release until approval of this preview.
 
