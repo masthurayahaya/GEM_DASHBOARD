@@ -91,13 +91,6 @@ nav button{line-height:1.25;min-height:48px}
 .direction[data-kind=Unfavourable]{color:#883421}
 #evidence-results details{margin-top:10px}
 
-#insight-sections{display:grid;gap:14px}
-.insight-section{border:1px solid var(--line);border-radius:14px;padding:16px;background:#f8fbf8}
-.insight-section textarea{min-height:105px}
-.insight-citations{display:flex;gap:8px;flex-wrap:wrap}
-.insight-citations button{font-size:.86rem;text-align:left}
-#insight-question{width:100%;border:1px solid var(--line)}
-#insight-question-form label{flex:1 1 240px}
 #summary-ready :focus-visible{outline-offset:3px}
 </style>
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
@@ -163,21 +156,9 @@ nav button{line-height:1.25;min-height:48px}
 <div id="impact-results"><h2>Priority impacts</h2><p class="quiet">Model projections depend on the scenario assumptions. Values are shown at the selected reporting year.</p><div id="impact-kpis"></div><h2>Trends over the assessment horizon</h2><p class="quiet">Only reported observations are shown. Gaps stay blank. Annual values are never added into cumulative totals.</p>
 <div id="bars"></div></div><div class="row"><button class="primary" id="generate" disabled>Draft policy summary</button><button type="button" data-go="5">Review evidence</button></div></div></section>
 <section id="evidence-page" hidden><h1>Trade-offs &amp; Evidence</h1><p class="quiet">Review the modelled values, sources, and assumptions that support the selected comparison.</p><div id="trade-offs"></div><div id="evidence-results"></div><button type="button" data-go="2">Back to assessment</button></section>
-<section id="summary" hidden><h1>Policy Insights</h1><p class="quiet">Review the evidence and edit the draft before sharing it. Human review is required.</p><div class="panel" id="summary-empty"><p>Complete an impact assessment to draft a policy summary.</p><button type="button" data-go="2">Open Impact Assessment</button></div><div id="summary-ready" hidden><p class="quiet" id="summary-context"></p><div class="panel">
- <h2>Structured policy assessment</h2>
- <p class="quiet">The toolkit drafts a brief from the assessment you selected. Edit the draft as needed and check the cited results before sharing.</p>
- <div id="insight-sections"></div>
-</div>
-<div class="panel">
- <h2>Ask about this assessment</h2>
- <p class="quiet">Ask about documented drivers, economic or social outcomes, emissions, limitations, or trade-offs. Answers use the selected results and documented assumptions. Questions stay in this browser.</p>
- <form class="row" id="insight-question-form">
-  <label>Policy question<input id="insight-question" maxlength="400" placeholder="Why are emissions projected to decline?" required></label>
-  <button type="submit">Ask about the evidence</button>
- </form>
- <div id="insight-answer" class="foot" aria-live="polite"></div>
-</div>
-<div class="panel"><details><summary>Deterministic summary</summary><label>Editable deterministic draft<textarea id="draft"></textarea></label></details></div><div class="panel"><h2>Supporting evidence</h2><div class="row" id="references"></div></div><button data-go="2">Back to comparison</button></div></section>
+<section id="summary" hidden><h1>Policy Insights</h1><p class="quiet">Review the evidence and edit the draft before sharing it. Human review is required.</p><div class="panel" id="summary-empty"><p>Complete an impact assessment to draft a policy summary.</p><button type="button" data-go="2">Open Impact Assessment</button></div><div id="summary-ready" hidden><p class="quiet" id="summary-context"></p><textarea id="draft" aria-label="Editable policy draft"></textarea>
+<details class="foot"><summary>Supporting evidence</summary><div class="row foot" id="references"></div></details>
+<button data-go="2">Back to comparison</button></div></section>
 </main>
 <script src="/gem-example.js"></script>
 <script>
@@ -218,7 +199,6 @@ function start(records, illustrative, indicator='', dataset=null) {
  if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return false;}
  comparison=null;requestVersion++;data=records;sampleLoaded=illustrative;reviewed=false;draftKey='';el('draft').value='';
  centralDataset=dataset;
- clearInsights();
  resetAssessmentInputs();
  el('dataset-label').textContent=dataset?dataset.status+' · '+dataset.name+' v'+dataset.version:illustrative?'Illustrative sample data':'Unverified · personal session';
  renderCatalogue();
@@ -307,7 +287,6 @@ function beginSummary() {
  }));
  el('summary-empty').hidden=true;
  el('summary-ready').hidden=false;
- initialiseInsights();
  openPage(3);
 }
 async function loadCatalogue(){
@@ -414,4 +393,4 @@ for(const button of document.querySelectorAll('[data-go]')) button.addEventListe
  if(index===2 && reviewed)updateComparison();
 });
 openPage(4,false);
-</script><script src="/insight-rules.js" defer></script><script src="/impact.js" defer></script><script src="/policy-insights.js" defer></script><script src="/catalogue.js" defer></script></html>
+</script><script src="/impact.js" defer></script><script src="/catalogue.js" defer></script></html>
