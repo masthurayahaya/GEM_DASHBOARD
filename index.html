@@ -23,6 +23,11 @@ nav button{line-height:1.25;min-height:48px}
 [hidden]{display:none!important}
 .hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(24px,5vw,64px);border-radius:24px;background:#143e31;color:#eef6ed}
 .hero h1{color:#fff;font-size:clamp(2.3rem,5.2vw,4.75rem);max-width:12ch}
+.hero-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px)}
+.hero-sdgs{display:grid;gap:10px}
+.hero-sdgs a,.hero-sdgs img{display:block;width:clamp(55px,6vw,80px);height:auto}
+.hero-sdgs a:focus-visible{outline:2px solid #d5efa8;outline-offset:4px}
+@media(max-width:650px){.hero-title{grid-template-columns:1fr}.hero-sdgs{grid-auto-flow:column;justify-content:start;margin-bottom:14px}}
 .hero .subtitle{color:#d5efa8;font-size:clamp(1.1rem,2vw,1.4rem);font-weight:600}
 .hero .intro{max-width:52ch;color:#dfece2}
 .hero .primary{background:#d5efa8;border-color:#d5efa8;color:#153e31}
@@ -105,7 +110,14 @@ nav button{line-height:1.25;min-height:48px}
 <section id="overview">
  <div class="hero">
   <div>
-   <h1>Green Economy Policy Support Toolkit</h1>
+   <div class="hero-title">
+    <h1>Green Economy Policy Support Toolkit</h1>
+    <div class="hero-sdgs" role="group" aria-label="Related Sustainable Development Goals">
+    <a href="https://sdgs.un.org/goals/goal7"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-07.jpg" alt="SDG 7 · Affordable and Clean Energy"></a>
+    <a href="https://sdgs.un.org/goals/goal8"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-08.jpg" alt="SDG 8 · Decent Work and Economic Growth"></a>
+    <a href="https://sdgs.un.org/goals/goal13"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-13.jpg" alt="SDG 13 · Climate Action"></a>
+    </div>
+   </div>
    <p class="subtitle">From Model Results to Policy Insights</p>
    <p class="intro">Compare Malaysia’s modelled green economy scenarios, see how policy options affect key outcomes, and prepare evidence for policy discussions.</p>
    <div class="row actions"><button type="button" class="primary" data-sample>Explore worked example</button><button type="button" data-go="0">Import results</button><button type="button" data-go="0" data-catalogue-link>Browse central datasets</button></div>
