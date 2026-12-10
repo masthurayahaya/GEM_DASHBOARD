@@ -253,9 +253,10 @@ function chartSeries(series, unit, label) {
     for (const { year, results } of series) {
       const value = results.rows[index].value;
       if (value === null) { previous = undefined; continue; }
-      if (previous && Number(year) === Number(previous.year) + 1) {
+      if (previous) {
+        const skipsReportingYears = Number(year) - Number(previous.year) > 1;
         add('line', { x1: x(previous.year), x2: x(year), y1: y(previous.value), y2: y(value),
-          stroke: colour, 'stroke-width': 2, 'stroke-dasharray': dash });
+          stroke: colour, 'stroke-width': 2, 'stroke-dasharray': skipsReportingYears ? '16 7' : dash });
       }
       add('circle', { cx: x(year), cy: y(value), r: 4, fill: colour });
       previous = { year, value };
