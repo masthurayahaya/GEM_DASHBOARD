@@ -322,6 +322,7 @@ if (typeof document !== 'undefined') (() => {
     list.replaceChildren();
     for (const dimension of ['Economic', 'Social', 'Environmental']) {
       const box = document.createElement('fieldset');
+      box.dataset.dimension = dimension.toLowerCase();
       box.append(node('legend', dimension));
       const focus = activeFocus();
       const indicators = analysis.priorityOrder(analysis.indicators.filter(item => item.dimension === dimension), focus);
