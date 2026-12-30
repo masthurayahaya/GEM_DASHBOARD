@@ -89,6 +89,17 @@ test('adds saved green employment only when supplied and preserves negative valu
   assert.throws(() => readRun(uploaded), /invalid annual observation/);
 });
 
+test('reconciles saved green employment against the underlying pair before showing both', () => {
+  const uploaded = packet();
+  Object.assign(uploaded.rows[0], { greenEmployment: 79.5, baselineGreenEmployment: 121, additionalGreenEmployment: -41.5 });
+  Object.assign(uploaded.rows[1], { greenEmployment: 134, baselineGreenEmployment: 121, additionalGreenEmployment: 13 });
+  const run = readRun(uploaded);
+  assert.deepEqual(run.employmentComparison.current.map(point => point.value), [79.5, 134]);
+  assert.deepEqual(run.employmentComparison.baseline.map(point => point.value), [121, 121]);
+  uploaded.rows[1].baselineGreenEmployment = 120;
+  assert.throws(() => readRun(uploaded), /do not reconcile/);
+});
+
 test('rejects gaps, incorrect timestamps, and invalid GDP denominators', () => {
   for (const change of [{ year: 2022, time: 2022 }, { time: 2020.01 }, { realGdp: 0 }]) {
     const invalid = packet();

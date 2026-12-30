@@ -7,6 +7,10 @@ series. Both files are read in the browser session.
 The Current Policy run includes Additional Green Employment vs BAU when the
 saved run file supplies that series. It represents a difference in employment
 at the same reporting time.
+If the file also provides the underlying Current Policy and saved BAU
+values, the employment view verifies the reported difference and shows both
+series on the same scale. The saved BAU series is carried in the Current
+Policy export and is separate from the reference workbook.
 
 The MVP helps Malaysian policy officers compare existing Green Economy Model (GEM) results across scenarios, trace findings to their sources and prepare an editable policy brief. It does not run a model or generate forecasts.
 

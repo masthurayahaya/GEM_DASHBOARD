@@ -16,7 +16,7 @@
 
   const runs = () => [...(workbook?.runs || []), ...(currentPolicy ? [currentPolicy] : [])];
 
-  function drawChart(points, showBauLine) {
+  function drawChart(figure, points, { showBauLine = false, extent } = {}) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 720 235');
     svg.setAttribute('aria-hidden', 'true');
@@ -26,7 +26,7 @@
       element.textContent = label;
       svg.append(element);
     }
-    const values = points.flatMap(point => point.value === null ? [] : [point.value]);
+    const values = extent || points.flatMap(point => point.value === null ? [] : [point.value]);
     const low = showBauLine ? Math.min(0, ...values) : Math.min(...values);
     const high = showBauLine ? Math.max(0, ...values) : Math.max(...values);
     const padding = (high - low || Math.abs(high) || 1) * 0.07;
@@ -62,7 +62,6 @@
       add('circle', { cx: x(point.year), cy: y(point.value), r: 2.4, fill: color });
       previous = point;
     }
-    const figure = el('gem-chart');
     figure.querySelector('svg')?.remove();
     figure.prepend(svg);
   }
@@ -73,23 +72,40 @@
     const selectedRun = showingRun ? runs().find(item => item.id === run.value) : undefined;
     const points = selectedRun ? selectedRun[key] : workbook.reference[key];
     const definition = selectedRun?.model ? runDefinitions[key] : definitions[key];
+    const comparison = key === 'employment' ? selectedRun?.employmentComparison : undefined;
+    const employmentNote = key === 'employment' && !comparison
+      ? ' Only the saved difference is included in this import.' : '';
     const runNote = selectedRun?.model
       ? ' Model: ' + selectedRun.model + '. ' + selectedRun.annualSampling
       : selectedRun ? ' Run coverage includes the reference period. The projection cutoff has not been confirmed.' : '';
     el('gem-title').textContent = definition.name + (selectedRun ? ' · ' + selectedRun.id : '');
-    el('gem-note').textContent = definition.note + runNote;
+    el('gem-note').textContent = definition.note + employmentNote + runNote;
+    el('gem-employment-comparison').hidden = !comparison;
+    el('gem-current-heading').hidden = !comparison;
+    el('gem-baseline-heading').hidden = !comparison;
+    el('gem-value-heading').textContent = comparison ? 'Saved difference (persons)' : 'Value';
     el('gem-caption').textContent = definition.unit +
       (!showingRun && key === 'gdp' ? ' · dashed line: workbook projection' : '') +
       (key === 'employment' ? ' · dashed line: no difference from BAU' : '');
-    el('gem-rows').replaceChildren(...points.map(point => {
+    el('gem-rows').replaceChildren(...points.map((point, index) => {
       const value = point.quality || format.format(point.value);
       const row = document.createElement('tr');
       const year = node('th', point.year);
       year.scope = 'row';
-      row.append(year, node('td', value), node('td', point.type), node('td', point.source || point.sheet + '!' + point.cell));
+      row.append(year);
+      if (comparison) {
+        row.append(node('td', format.format(comparison.current[index].value)),
+          node('td', format.format(comparison.baseline[index].value)));
+      }
+      row.append(node('td', value), node('td', point.type), node('td', point.source || point.sheet + '!' + point.cell));
       return row;
     }));
-    drawChart(points, key === 'employment');
+    if (comparison) {
+      const extent = [...comparison.current, ...comparison.baseline].map(point => point.value);
+      drawChart(el('gem-current-employment'), comparison.current, { extent });
+      drawChart(el('gem-baseline-employment'), comparison.baseline, { extent });
+    }
+    drawChart(el('gem-chart'), points, { showBauLine: key === 'employment' });
     results.hidden = false;
   }
 

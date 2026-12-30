@@ -82,7 +82,7 @@ const GEM_REFERENCE = (() => {
     employment: {
       name: 'Additional Green Employment vs BAU',
       unit: 'Persons',
-      note: 'Saved “additional green jobs” series: the model’s green employment minus its BAU green employment at the same time. Negative values are below BAU. The separate BAU run was not independently verified.',
+      note: 'Saved “additional green jobs” series: the model’s green employment minus its BAU green employment at the same time. Negative values are below BAU.',
     },
   };
 
@@ -99,7 +99,10 @@ const GEM_REFERENCE = (() => {
       model: packet.model, annualSampling: packet.annualSampling, gdp: [], energy: [], forest: [],
     };
     const hasEmployment = packet.rows.some(row => row && Object.hasOwn(row, 'additionalGreenEmployment'));
+    const hasComparison = packet.rows.some(row => row && (Object.hasOwn(row, 'greenEmployment') ||
+      Object.hasOwn(row, 'baselineGreenEmployment')));
     if (hasEmployment) run.employment = [];
+    if (hasComparison) run.employmentComparison = { current: [], baseline: [] };
     for (const [index, row] of packet.rows.entries()) {
       const previous = packet.rows[index - 1];
       if (!row || !Number.isInteger(row.year) || row.year < 1900 || row.year > 2200 ||
@@ -125,6 +128,15 @@ const GEM_REFERENCE = (() => {
       run.forest.push({ year: row.year, value: row.forest, type: 'Saved run', source });
       if (hasEmployment) {
         run.employment.push({ year: row.year, value: row.additionalGreenEmployment, type: 'Saved run · difference versus BAU', source });
+      }
+      if (hasComparison) {
+        if (!hasEmployment || ![row.greenEmployment, row.baselineGreenEmployment].every(Number.isFinite) ||
+            row.greenEmployment < 0 || row.baselineGreenEmployment < 0 ||
+            Math.abs(row.greenEmployment - row.baselineGreenEmployment - row.additionalGreenEmployment) > 0.05) {
+          throw Error('The saved employment values do not reconcile at annual row ' + (index + 1) + '.');
+        }
+        run.employmentComparison.current.push({ year: row.year, value: row.greenEmployment });
+        run.employmentComparison.baseline.push({ year: row.year, value: row.baselineGreenEmployment });
       }
     }
     return run;

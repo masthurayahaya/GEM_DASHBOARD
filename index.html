@@ -104,6 +104,9 @@ nav button{line-height:1.25;min-height:48px}
 #gem-reference svg text{font:12px system-ui,sans-serif;fill:#39584b}
 #gem-reference table th,#gem-reference table td{text-align:left}
 #gem-reference .gem-table{overflow-x:auto}
+#gem-reference .gem-employment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#gem-reference .gem-employment-grid figcaption{font-weight:600}
+@media(max-width:720px){#gem-reference .gem-employment-grid{grid-template-columns:1fr}}
 </style>
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
 <main><nav aria-label="Toolkit modules">
@@ -200,10 +203,18 @@ nav button{line-height:1.25;min-height:48px}
   </div>
   <h2 id="gem-title"></h2>
   <p id="gem-note" class="quiet"></p>
+  <section id="gem-employment-comparison" hidden aria-labelledby="gem-employment-title">
+   <h3 id="gem-employment-title">Green employment by run</h3>
+   <p class="quiet">Both charts use the same scale in persons. BAU values come from the saved Current Policy file. The standalone BAU run was not available for independent verification.</p>
+   <div class="gem-employment-grid">
+    <figure id="gem-current-employment" aria-labelledby="gem-current-label"><figcaption id="gem-current-label">Current Policy</figcaption></figure>
+    <figure id="gem-baseline-employment" aria-labelledby="gem-baseline-label"><figcaption id="gem-baseline-label">BAU saved in Current Policy</figcaption></figure>
+   </div>
+  </section>
   <figure id="gem-chart" aria-labelledby="gem-title gem-caption"><figcaption id="gem-caption"></figcaption></figure>
   <details><summary>View annual values and sources</summary>
    <div class="gem-table"><table>
-    <thead><tr><th scope="col">Year</th><th scope="col">Value</th><th scope="col">Type</th><th scope="col">Source</th></tr></thead>
+    <thead><tr><th scope="col">Year</th><th scope="col" id="gem-current-heading" hidden>Current Policy (persons)</th><th scope="col" id="gem-baseline-heading" hidden>Saved BAU (persons)</th><th scope="col" id="gem-value-heading">Value</th><th scope="col">Type</th><th scope="col">Source</th></tr></thead>
     <tbody id="gem-rows"></tbody>
    </table></div>
   </details>
