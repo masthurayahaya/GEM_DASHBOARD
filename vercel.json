@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "feature/gem-data-integration": false
+    }
+  }
+}

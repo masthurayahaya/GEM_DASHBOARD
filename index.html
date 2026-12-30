@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Economy Policy Support Toolkit</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+:root{font:16px/1.55 "DM Sans",system-ui,sans-serif;color:#193b32;background:#f3f7f3;--line:#d8e6dc;--green:#17664f;--ink:#133b30;--muted:#526e61}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eaf3ed 0,#f6f9f6 330px)}header{background:#123f32;color:#fff;padding:22px max(calc((100vw - 1160px)/2),5vw);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header .identity{display:flex;align-items:center;gap:13px}header .mark{width:43px;height:43px;display:grid;place-items:center;background:#b7e0bb;color:#123f32;border-radius:13px;font-family:"DM Serif Display",serif;font-size:1.35rem}header strong{display:block;letter-spacing:.01em;font-size:1.05rem}header small{display:block;color:#c8ded0;font-size:.76rem}header #dataset-label{color:#e7f4e8;font-size:.85rem;padding:7px 12px;border:1px solid #628577;border-radius:99px}
+main{max-width:1160px;margin:auto;padding:30px max(3vw,18px) 72px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:42px;padding:6px;background:#e1ede4;border-radius:14px;width:fit-content;max-width:100%}nav button{border:0;background:transparent;color:#46685b;padding:10px 15px;font-size:.9rem;font-weight:600}nav button[aria-current]{background:#fff;color:#164c3b;box-shadow:0 2px 8px #1d4b2d19}
+h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:clamp(2.3rem,5vw,3.6rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 12px;color:#143d30}h2{font-size:1.15rem;letter-spacing:-.015em;margin:0 0 8px;color:#173f32}h3{font-size:1rem;color:#194b3a;margin:24px 0 8px}p{margin:0 0 14px}.quiet,small{color:var(--muted)}section>p.quiet{max-width:760px;font-size:1.03rem;margin-bottom:24px}
+.panel{background:#fff;border:1px solid #e0eae2;border-radius:18px;padding:clamp(20px,3vw,32px);margin:18px 0;box-shadow:0 10px 28px #234c3210}.panel p{max-width:850px}.panel ul{padding-left:22px;color:#304e40}.panel li{padding:3px 0}.catalogue-entry{list-style:none;padding:10px 0!important;border-bottom:1px solid var(--line)}.match-status{display:block;margin:3px 0 3px 28px;color:var(--muted);font-size:.85rem}.catalogue-entry .match-review{margin-left:28px;font-size:.9rem}.catalogue-entry .match-review p{margin:8px 0}.catalogue-entry .match-review select{max-width:100%;margin-right:8px}.catalogue-choice{display:flex;align-items:flex-start;gap:10px;font-weight:400;font-size:1rem}.catalogue-choice input{width:18px;height:18px;flex:0 0 auto;margin:4px 0 0;accent-color:var(--green)}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+button,select,input,textarea{font:inherit;color:inherit}button,select,input{border:1px solid #c9ddd0;border-radius:10px;background:#fff;padding:11px 14px}button{cursor:pointer;font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}button:hover{background:#eef7f0;border-color:#8bb9a0}button.primary{background:#17664f;color:#fff;border-color:#17664f;box-shadow:0 4px 12px #17664f24}button.primary:hover{background:#10533f}button:disabled{opacity:.55;cursor:not-allowed}
+label{display:grid;gap:7px;font-weight:600;font-size:.92rem}#sheet-label[hidden]{display:none}input[type=file]{width:100%;max-width:640px;font-weight:400;margin-bottom:18px}input[type=file]::file-selector-button{border:0;border-radius:7px;background:#e7f2e9;color:#174e3a;padding:7px 12px;margin-right:12px;font:inherit;font-weight:600;cursor:pointer}textarea{width:100%;min-height:150px;border:1px solid #c9ddd0;border-radius:10px;padding:14px;background:#fcfefc;font-weight:400;resize:vertical}#draft{min-height:320px;line-height:1.7}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #438b6e;outline-offset:3px}
+.mapping{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-bottom:20px;min-width:0}.indicator-choice{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:600}.indicator-choice input{width:18px;height:18px;margin:0;accent-color:var(--green)}.mapping select:disabled{opacity:.55}.mapping select{width:100%;min-width:0}.mapping p{margin:0;font-size:.88rem}.bars{display:grid;gap:14px}.bar{display:grid;text-align:left;gap:6px;padding:12px}.bar[aria-pressed=true]{border-color:var(--green);background:#eef7f1}.bar-label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.track{height:11px;background:#e6eee9;border-radius:4px;overflow:hidden}.fill{display:block;height:100%;background:var(--green)}.negative{background:#ad5a32}.diverge{position:relative;height:14px;background:#e6eee9;border-radius:4px}.diverge::after{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #46675a}.diverge .fill{position:absolute;top:0}.zero-label{display:block;text-align:center;color:#46675a;font-size:.85rem}.evidence{border-left:4px solid #398565;border-radius:0 10px 10px 0;padding:16px 20px;background:#edf6ef;margin-top:24px}.evidence p{margin:4px 0 0}.evidence strong{color:#164c3b}#error{color:#972d36;white-space:pre-line}#error:empty{display:none}.foot{margin-top:18px}
+#filters label{flex:1 1 155px;color:#456658}#filters select{width:100%;min-width:0;color:#193b32}#catalogue{padding-top:4px}#preview:not(:empty){border-top:1px solid var(--line);margin-top:24px;padding-top:22px}#preview p{margin:6px 0}
+@media(max-width:600px){header{padding:18px}header #dataset-label{font-size:.8rem}main{padding:20px 16px 48px}nav{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:30px}nav button{padding:10px 8px}.panel{padding:20px}.row{align-items:stretch}.row>label{flex:1 1 100%}#bars svg{min-height:140px}}
+
+body{background:#f4f7f1}
+header{background:#123b2e;padding-block:15px}
+header .mark{background:#c8e89e;border-radius:50%}
+main{max-width:1280px}
+nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:30px}
+nav button{line-height:1.25;min-height:48px}
+[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(24px,5vw,64px);border-radius:24px;background:#143e31;color:#eef6ed}
+.hero h1{color:#fff;font-size:clamp(2.3rem,5.2vw,4.75rem);max-width:12ch}
+.hero-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px)}
+.hero-sdgs{display:grid;gap:10px}
+.hero-sdgs a,.hero-sdgs img{display:block;width:clamp(55px,6vw,80px);height:auto}
+.hero-sdgs a:focus-visible{outline:2px solid #d5efa8;outline-offset:4px}
+@media(max-width:650px){.hero-title{grid-template-columns:1fr}.hero-sdgs{grid-auto-flow:column;justify-content:start;margin-bottom:14px}}
+.hero .subtitle{color:#d5efa8;font-size:clamp(1.1rem,2vw,1.4rem);font-weight:600}
+.hero .intro{max-width:52ch;color:#dfece2}
+.hero .primary{background:#d5efa8;border-color:#d5efa8;color:#153e31}
+.hero .primary:hover{background:#e3f6c7}
+.hero .actions{margin-top:24px}
+.hero .actions button:not(.primary){color:#153e31}
+.hero .dataset{background:#214f3f;border:1px solid #57796a;border-radius:16px;padding:24px}
+.hero .dataset h2{color:#fff;margin-top:6px}
+.dataset ul{padding-left:1.15rem;margin:14px 0 0}
+.dataset li+li{margin-top:6px}
+.status{font-size:.79rem;font-weight:700;color:#d5efa8}
+.policy-topics{margin:36px 0 22px}
+.policy-topics>h2{font-family:"DM Serif Display",Georgia,serif;font-size:2rem;font-weight:400}
+.topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.topic-grid button{text-align:left;display:grid;align-content:start;gap:10px;padding:20px;border-radius:15px}
+.topic-grid strong{font-size:1.05rem}
+.topic-grid span{font-weight:400;color:var(--muted)}
+.topic-grid .action{font-weight:700;color:var(--green);font-size:.88rem;margin-top:8px}
+.subnav{margin-bottom:16px}
+.subnav [aria-current]{border-color:var(--green);background:#e7f2e9}
+#bars{display:grid;gap:16px}
+#bars>.panel{margin:0;min-width:0}
+#bars svg{background:#f5faf6;border-radius:12px;display:block}
+#bars .row button{max-width:100%;overflow-wrap:anywhere}
+#generate{margin-top:20px}
+.evidence-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.evidence-records>div{padding:16px;background:#f1f7f2;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.evidence-records p:last-child{margin-bottom:0}
+@media(max-width:900px){.topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:18px}}
+@media(max-width:650px){.hero{grid-template-columns:1fr}.hero .actions{align-items:stretch}.hero h1{max-width:none}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button:first-child{grid-column:1/-1}.topic-grid button{padding:15px}}
+@media(max-width:360px){.topic-grid{grid-template-columns:1fr}}
+
+.catalogue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:16px 0}
+.dataset-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#f6faf6;min-width:0;overflow-wrap:anywhere}
+.dataset-card p{margin:8px 0}
+.dataset-card .row{align-items:center}
+.dataset-status{font-size:.8rem;font-weight:700;border-radius:99px;padding:4px 9px;background:#edf0f2;color:#334955}
+.dataset-status[data-state=Approved]{background:#d9f0dc;color:#174b2a}
+.dataset-status[data-state=Unverified]{background:#f9ebcd;color:#66430e}
+#officer-sign-in input,#dataset-metadata input,#review-fields select{width:100%;min-width:0}
+#officer-sign-in label,#dataset-metadata label,#review-fields label{flex:1 1 180px}
+#dataset-review fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:14px}
+#dataset-review legend{font-weight:700}
+#dataset-review textarea{min-height:64px}
+#central-message{white-space:pre-line}
+
+#filters{align-items:start}
+#filters fieldset{flex:2 1 280px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}
+#alternatives{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:9px}
+#alternatives label{display:flex;align-items:start;overflow-wrap:anywhere}
+#alternatives input{width:18px;height:18px;margin:2px 0;flex:none;accent-color:var(--green)}
+#kpis,.finding-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+.impact-card,.finding{border:1px solid var(--line);background:#f4faf5;border-radius:12px;padding:14px;overflow-wrap:anywhere}
+.impact-card h3,.finding h3{margin:0 0 5px}
+.impact-card ul,.finding ul{margin:0;padding-left:18px}
+.impact-group{margin:22px 0 10px}
+.impact-group h2{font-size:1.35rem}
+.impact-card .quiet,.finding .quiet{font-size:.9rem}
+.chart-scroll{overflow-x:auto}
+.chart-scroll svg{min-width:420px}
+.chart-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.chart-table th,.chart-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.finding{margin-bottom:10px}
+.direction{font-weight:700}
+.direction[data-kind=Favourable]{color:#165032}
+.direction[data-kind=Unfavourable]{color:#883421}
+#evidence-results details{margin-top:10px}
+
+#summary-ready :focus-visible{outline-offset:3px}
+#gem-reference .gem-controls{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0}
+#gem-reference .gem-controls label{min-width:min(220px,100%)}
+#gem-reference figure{margin:18px 0}
+#gem-reference svg{display:block;width:100%;max-width:850px;height:auto;background:#f3f7f3;border-radius:12px}
+#gem-reference svg text{font:12px system-ui,sans-serif;fill:#39584b}
+#gem-reference table th,#gem-reference table td{text-align:left}
+#gem-reference .gem-table{overflow-x:auto}
+</style>
+<header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
+<main><nav aria-label="Toolkit modules">
+<button type="button" data-go="4">Overview &amp; Policy Explorer</button>
+<button type="button" data-go="2">Impact Assessment</button>
+<button type="button" data-go="5">Trade-offs &amp; Evidence</button>
+<button type="button" data-go="3">Policy Insights</button>
+<button type="button" data-go="0">Data &amp; Framework Management</button>
+<button type="button" data-go="6">GEM Reference &amp; Runs</button>
+</nav>
+<p id="error" role="alert"></p>
+<section id="overview">
+ <div class="hero">
+  <div>
+   <div class="hero-title">
+    <h1>Green Economy Policy Support Toolkit</h1>
+    <div class="hero-sdgs" role="group" aria-label="Related Sustainable Development Goals">
+    <a href="https://sdgs.un.org/goals/goal7"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-07.jpg" alt="SDG 7 · Affordable and Clean Energy"></a>
+    <a href="https://sdgs.un.org/goals/goal8"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-08.jpg" alt="SDG 8 · Decent Work and Economic Growth"></a>
+    <a href="https://sdgs.un.org/goals/goal13"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-13.jpg" alt="SDG 13 · Climate Action"></a>
+    </div>
+   </div>
+   <p class="subtitle">From Model Results to Policy Insights</p>
+   <p class="intro">Compare Malaysia’s modelled green economy scenarios, see how policy options affect key outcomes, and prepare evidence for policy discussions.</p>
+   <div class="row actions"><button type="button" class="primary" data-sample>Explore worked example</button><button type="button" data-go="0">Import results</button><button type="button" data-go="0" data-catalogue-link>Browse central datasets</button></div>
+  </div>
+  <aside class="dataset" aria-labelledby="available-dataset">
+   <span class="status">Illustrative dataset</span>
+   <h2 id="available-dataset">Renewable energy pathways</h2>
+   <p>GEM worked example · 2030 and 2035</p>
+   <ul id="sample-scenarios"></ul>
+  </aside>
+ </div>
+ <div class="policy-topics">
+  <h2>What would you like to assess?</h2>
+  <div class="topic-grid">
+   <button type="button" data-sample="Real GDP"><strong>Economic growth</strong><span>How does real GDP change across the pathways?</span><span class="action">Explore GDP →</span></button>
+   <button type="button" data-sample="GHG emissions"><strong>Climate mitigation</strong><span>How do the pathways affect greenhouse gas emissions?</span><span class="action">Explore emissions →</span></button>
+   <button type="button" data-sample="System energy cost"><strong>Energy transition</strong><span>How do system-wide energy costs compare?</span><span class="action">Explore energy costs →</span></button>
+   <button type="button" data-sample="Employment"><strong>Social outcomes</strong><span>What do the available results show about employment?</span><span class="action">Explore employment →</span></button>
+  </div>
+ </div>
+ <div class="panel" id="current-dataset" hidden><h2>Current session</h2><p id="current-dataset-details"></p><button type="button" data-go="1">Review indicator selection</button></div>
+</section>
+<section id="import" hidden><h1>Data &amp; Framework Management</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0" aria-current="page">Import results</button><button type="button" data-go="1">Framework mapping</button></div><p class="quiet">Load a worked example, upload an Excel, CSV or TSV file, or enter rows below.</p>
+<div class="panel" id="central-catalogue" tabindex="-1">
+ <h2>Central dataset catalogue</h2>
+ <p class="quiet">Sign in to explore centrally maintained datasets and their version history.</p>
+ <p id="central-message" role="status"></p>
+ <form id="officer-sign-in" class="row">
+  <label>Officer email<input name="email" type="email" autocomplete="username" required></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary">Sign in</button>
+ </form>
+ <div id="officer-session" hidden><div class="row"><p id="officer-role"></p><button type="button" id="officer-sign-out">Sign out</button></div>
+  <div id="dataset-list" class="catalogue-grid"></div>
+  <div id="dataset-detail" hidden></div>
+ </div>
+</div>
+<div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
+<div class="panel"><h2>Import your own results</h2><p class="quiet">Personal results are unverified and available only in your current session. Technical officers can separately submit validated results to the central catalogue.</p><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>Excel, CSV or TSV file<input id="file" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label><label id="sheet-label" hidden>Worksheet<select id="sheet"></select></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button><button type="button" class="foot" id="review-central-import" hidden>Prepare a central dataset version</button></div><form id="dataset-review" class="panel" hidden><h2>Review a central dataset version</h2><p id="review-message" role="status"></p><div class="row" id="dataset-metadata"><label>Dataset key<input name="key" required maxlength="64" pattern="[a-z0-9][a-z0-9\-]{0,63}"></label><label>Dataset name<input name="name" required maxlength="160"></label><label>Source or reference<input name="source" required maxlength="1000"></label></div><div id="review-fields"></div><button class="primary">Save as unverified</button></form></section>
+<section id="mapping" hidden><h1>Framework mapping</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0">Import results</button><button type="button" data-go="1" aria-current="page">Framework mapping</button></div><p class="quiet">Select indicators with modelled values. Additional dataset indicators appear alongside the framework.</p><div class="panel"><h2>Green Economy Framework</h2><p>Available indicators are grouped by strategic thrust.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
+<section id="compare" hidden><h1>Impact Assessment</h1><p id="question" class="quiet"></p><div id="assessment-empty" class="panel"><p>Choose a dataset and select indicators to compare a baseline with one or more alternatives.</p><button type="button" data-sample>Explore worked example</button> <button type="button" data-go="0" data-catalogue-link>Browse or import datasets</button></div><div id="assessment-ready" hidden><div class="panel"><div class="row"><button type="button" data-go="0" data-catalogue-link>Change dataset</button><button type="button" data-go="1">Change indicators</button></div><h2 class="foot">Set assessment scope</h2><div class="row" id="filters">
+<label>Baseline<select id="baseline"></select></label>
+<fieldset><legend>Alternative scenarios</legend><div id="alternatives"></div></fieldset>
+<label>Reporting year<select id="year"></select></label>
+<label>Horizon start<select id="start-year"></select></label>
+<label>Horizon end<select id="end-year"></select></label>
+</div><p id="assessment-status" class="quiet foot" role="status"></p></div>
+<div id="impact-results"><h2>Priority impacts</h2><p class="quiet">Model projections depend on the scenario assumptions. Values are shown at the selected reporting year.</p><div id="impact-kpis"></div><h2>Trends over the assessment horizon</h2><p class="quiet">Dots show reported values. Long dashes connect reporting years with no observations in between. Where a scenario has no value in a reporting year, its line breaks. Annual values are never added into cumulative totals.</p>
+<div id="bars"></div></div><div class="row"><button class="primary" id="generate" disabled>Draft policy summary</button><button type="button" data-go="5">Review evidence</button></div></div></section>
+<section id="evidence-page" hidden><h1>Trade-offs &amp; Evidence</h1><p class="quiet">Review the modelled values, sources, and assumptions that support the selected comparison.</p><div id="trade-offs"></div><div id="evidence-results"></div><button type="button" data-go="2">Back to assessment</button></section>
+<section id="summary" hidden><h1>Policy Insights</h1><p class="quiet">Review the evidence and edit the draft before sharing it. Human review is required.</p><div class="panel" id="summary-empty"><p>Complete an impact assessment to draft a policy summary.</p><button type="button" data-go="2">Open Impact Assessment</button></div><div id="summary-ready" hidden><p class="quiet" id="summary-context"></p><textarea id="draft" aria-label="Editable policy draft"></textarea>
+<details class="foot"><summary>Supporting evidence</summary><div class="row foot" id="references"></div></details>
+<button data-go="2">Back to comparison</button></div></section>
+<section id="gem-reference" hidden>
+ <h1>GEM Reference &amp; Runs</h1>
+ <div class="panel">
+  <label for="gem-file">Reference mode workbook (.xlsx)</label>
+  <input id="gem-file" type="file" accept=".xlsx">
+  <p class="quiet">This workbook is read in this browser session.</p>
+  <p id="gem-status" role="status"></p>
+ </div>
+ <div class="panel" id="gem-results" hidden>
+  <div class="gem-controls">
+   <label for="gem-view">Series type
+    <select id="gem-view"><option value="reference">Reference workbook series</option><option value="runs">Named model runs</option></select>
+   </label>
+   <label for="gem-indicator">Indicator <select id="gem-indicator"></select></label>
+   <div id="gem-run-control" hidden><label for="gem-run">Model run <select id="gem-run"></select></label></div>
+  </div>
+  <h2 id="gem-title"></h2>
+  <p id="gem-note" class="quiet"></p>
+  <figure id="gem-chart" aria-labelledby="gem-title gem-caption"><figcaption id="gem-caption"></figcaption></figure>
+  <details><summary>View annual values and sources</summary>
+   <div class="gem-table"><table>
+    <thead><tr><th scope="col">Year</th><th scope="col">Value</th><th scope="col">Type</th><th scope="col">Workbook cell</th></tr></thead>
+    <tbody id="gem-rows"></tbody>
+   </table></div>
+  </details>
+ </div>
+</section>
+</main>
+<script src="/gem-example.js"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const pages = ['import','mapping','compare','summary','overview','evidence-page','gem-reference'];
+let catalogue = [];
+const fmt = new Intl.NumberFormat('en-MY',{maximumFractionDigits:4});
+const signed = new Intl.NumberFormat('en-MY',{signDisplay:'exceptZero',maximumFractionDigits:4});
+let centralDataset = null;
+let data = [], mapping = new Map(), chosenIndicators = new Map(), catalogueChoices = new Map(), activeSelections = [], reviewed = false, sampleLoaded = false, draftKey = '', pending = null;
+function node(tag, text, className) {
+ const item=document.createElement(tag);
+ item.textContent=text;
+ if(className) item.className=className;
+ return item;
+}
+function error(message='') { el('error').textContent=message; }
+function openPage(index, focus=true) {
+ error();
+ for(const [i,id] of pages.entries()) el(id).hidden=i!==index;
+ for(const button of document.querySelectorAll('nav [data-go]')) {
+  if(Number(button.dataset.go)===(index===1?0:index)) button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
+ }
+ if(focus) {
+  const heading=el(pages[index]).querySelector('h1');
+  heading.tabIndex=-1;
+  heading.focus();
+ }
+}
+function options(select, choices) {
+ select.replaceChildren(...choices.map(([value,label])=>{
+  const option=node('option',label); option.value=value; return option;
+ }));
+}
+function start(records, illustrative, indicator='', dataset=null) {
+ if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return false;}
+ comparison=null;requestVersion++;data=records;sampleLoaded=illustrative;reviewed=false;draftKey='';el('draft').value='';
+ centralDataset=dataset;
+ resetAssessmentInputs();
+ el('dataset-label').textContent=dataset?dataset.status+' · '+dataset.name+' v'+dataset.version:illustrative?'Illustrative sample data':'Unverified · personal session';
+ renderCatalogue();
+ const scenarios=[...new Set(records.flatMap(row=>[row.reference_scenario,row.scenario]).filter(Boolean))];
+ const years=[...new Set(records.map(row=>row.year))].sort();
+ el('current-dataset-details').textContent=el('dataset-label').textContent+' · '+scenarios.join(', ')+' · '+years.join(', ');
+ el('current-dataset').hidden=false;
+ if(indicator) {
+  const match=[...catalogueChoices.values()].find(entry=>entry.getMatch()===indicator);
+  if(match) match.choice.checked=true;
+ }
+ openPage(1);
+ return true;
+}
+function renderCatalogue(){
+ const container=el('catalogue');container.replaceChildren();catalogueChoices=new Map();mapping=new Map();
+ const supported=new Set(data.filter(row=>row.value!==null).map(row=>row.indicator));
+ const names=[...supported];
+ const norm=value=>value.toLowerCase().trim();
+ const savedMappings=new Map(Object.entries(centralDataset?.mappings || {}));
+ const mappedNames=new Map([...savedMappings].map(([name,id])=>[id,name]));
+ const extraNames=names.filter(name=>!savedMappings.has(name) && !catalogue.some(item=>!item.imported && !mappedNames.has(item.id) && norm(item.name.replace(/ \(RM\)$/,''))===norm(name)));
+ catalogue=catalogue.filter(item=>!item.imported).concat(extraNames.map((name,i)=>({id:'imported-'+i,name,thrust:/GHG emissions/i.test(name)?'Decarbonize Key Sectors':'Additional indicators from this dataset',imported:true})));
+ for(const thrust of [...new Set(catalogue.map(item=>item.thrust))]){
+  const heading=node('h3',thrust),list=node('ul','');
+  for(const [index,item] of catalogue.entries()){
+   if(item.thrust!==thrust)continue;
+   const expectedUnit=item.name.match(/\((RM|ha|ha\/a|%)\)$/)?.[1];
+   const matches=mappedNames.has(item.id)?[mappedNames.get(item.id)]:names.filter(name=>!savedMappings.has(name) && (norm(name)===norm(item.name) || (expectedUnit==='RM' && norm(name)===norm(item.name.replace(/ \(RM\)$/,'')))));
+   const matched=matches.length===1?matches[0]:null;
+   if(!matched || !supported.has(matched)) continue;
+   const line=node('li','','catalogue-entry'),choice=document.createElement('input');
+   choice.type='checkbox';choice.checked=mappedNames.has(item.id);choice.addEventListener('change',()=>{reviewed=false;});
+   const label=node('label','','catalogue-choice');label.append(choice,node('span',item.name));
+   catalogueChoices.set(index,{choice,getMatch:()=>matched});
+   line.append(label);list.append(line);
+  }
+  if(list.children.length) container.append(heading,list);
+ }
+}
+function applyMapping(){
+ const selected=[];
+ for(const [index,state] of catalogueChoices){
+  if(!state.choice.checked)continue;
+  selected.push([state.getMatch()||'catalogue:'+catalogue[index].id,{value:String(index)}]);
+ }
+ if(!selected.length){error('Select at least one indicator with modelled values.');return false;}
+ const names=selected.map(([name])=>name);
+ if(new Set(names).size!==names.length){error('The same imported indicator is matched to more than one selected framework indicator. Choose one entry for each imported result.');return false;}
+ const scenarios=centralDataset?centralDataset.scenarios.map(scenario=>scenario.name):[...new Set(data.map(row=>row.scenario))];
+ if(data[0].basis==='percent_change'&&!scenarios.includes(data[0].reference_scenario))scenarios.unshift(data[0].reference_scenario);
+ if(scenarios.length<2){error('Load results for a baseline and at least one alternative.');return false;}
+ initialiseAssessmentInputs(scenarios,[...new Set(data.map(row=>String(row.year)))].sort(),data[0]);
+ activeSelections=selected;
+ el('assessment-empty').hidden=true;
+ el('assessment-ready').hidden=false;
+ reviewed=true;return true;
+}
+let comparison=null, trends=[], requestVersion=0;
+function beginSummary() {
+ if(!comparison){error('Select a valid comparison first.');return;}
+ const scenarios=comparison.scenarios, year=comparison.year;
+ const key=JSON.stringify([scenarios,year,comparison.startYear,comparison.endYear,activeSelections.map(([name,select])=>[name,select.value])]);
+ if(key!==draftKey) {
+  const findings=[], caveats=[], labels=new Map(activeSelections.map(([name,selection])=>[name,catalogue[Number(selection.value)].name]));
+  for(const item of comparison.results){
+   const label=labels.get(item.indicator), alternatives=item.rows.slice(1);
+   if(activeSelections.find(([name])=>name===item.indicator)?.[1].value==='')caveats.push(label+' has an unresolved framework mapping.');
+   const pieces=alternatives.map((row,i)=>{
+    const delta=item.changes[i];
+    if(delta.limitation)caveats.push(label+' · '+scenarios[i+1]+' · '+delta.limitation+'.');
+    return scenarios[i+1]+': '+formatObservation(row, comparison.basis)+' · '+formatChange(delta,row.unit);
+   });
+   findings.push('['+ (comparison.results.indexOf(item)+1) +'] '+label+': '+pieces.join('; ')+'.');
+  }
+  const assumptions=[...new Set(comparison.results.flatMap(item=>item.rows.slice(1).map(row=>row.assumptions)).filter(Boolean))];
+  const recommendation='Review the projected outcomes, competing objectives and evidence gaps with the policy team.';
+  if(!caveats.length && !assumptions.length)caveats.push('No assumptions were supplied. Review the source before sharing.');
+  el('draft').value=['Recommendation for discussion\n'+recommendation,'Analysis\n'+findings.join('\n'),'Caveat\n'+[...caveats,...assumptions].join(' ')].join('\n\n');
+  draftKey=key;
+ }
+ el('summary-context').textContent=year+' · '+scenarios.join(' · ');
+ el('references').replaceChildren(...activeSelections.map(([,selection],index)=>{
+  const button=evidenceButton('['+(index+1)+'] '+catalogue[Number(selection.value)].name,index);
+  return button;
+ }));
+ el('summary-empty').hidden=true;
+ el('summary-ready').hidden=false;
+ openPage(3);
+}
+async function loadCatalogue(){
+ try {
+  const response=await fetch('/api/framework');
+  if(!response.ok) throw Error('The framework catalogue could not be loaded.');
+  const result=await response.json();
+  catalogue=result.entries;
+  el('catalogue').textContent='Load results to choose indicators.';
+ } catch(e){el('catalogue').textContent=e.message;error('The framework catalogue could not be loaded. Reload the page and try again.');}
+}
+loadCatalogue();
+function loadExample(indicator='') { start(exampleRecords(),true,indicator); }
+el('sample-scenarios').replaceChildren(...names.map(name=>node('li',name)));
+el('sample').addEventListener('click',()=>loadExample());
+for(const button of document.querySelectorAll('[data-sample]')) {
+ button.addEventListener('click',()=>loadExample(button.dataset.sample));
+}
+let workbook=null, fileVersion=0, validationVersion=0, xlsxLoader=null;
+function clearImport(){
+ validationVersion++;pending=null;el('accept').hidden=true;el('preview').replaceChildren();el('input').value='';
+}
+function loadExcelLibrary(){
+ if(window.XLSX)return Promise.resolve(window.XLSX);
+ if(!xlsxLoader)xlsxLoader=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  script.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error('Excel reader could not be loaded.'));
+  script.onerror=()=>reject(new Error('Excel reader could not be loaded. Check your connection and try again.'));
+  document.head.append(script);
+ }).catch(err=>{xlsxLoader=null;throw err;});
+ return xlsxLoader;
+}
+function showWorksheet(){
+ error();clearImport();
+ try {
+  const sheet=workbook.Sheets[el('sheet').value];
+  if(!sheet)throw Error('Choose a worksheet.');
+  for(const [address,cell] of Object.entries(sheet)){
+   if(address.startsWith('!'))continue;
+   if(cell.t==='e'||(cell.f && cell.v===undefined))throw Error('Worksheet contains an error or formula without a saved value at '+address+'. Open it in Excel, recalculate and save it.');
+  }
+  el('input').value=window.XLSX.utils.sheet_to_csv(sheet,{blankrows:true,rawNumbers:true});
+ }catch(err){error(err.message||'Worksheet could not be read.');}
+}
+el('file').addEventListener('change',async()=>{
+ const version=++fileVersion;error();clearImport();workbook=null;el('sheet-label').hidden=true;
+ const file=el('file').files[0];if(!file)return;
+ if(file.size>2000000){error('Use a file under 2 MB.');return;}
+ el('validate').disabled=true;
+ try {
+  if(/\.xlsx$/i.test(file.name)){
+   const [xlsx,bytes]=await Promise.all([loadExcelLibrary(),file.arrayBuffer()]);
+   if(version!==fileVersion)return;
+   workbook=xlsx.read(bytes,{type:'array',cellFormula:true});
+   if(!workbook.SheetNames.length)throw Error('This workbook has no worksheets.');
+   options(el('sheet'),workbook.SheetNames.map(name=>[name,name]));
+   el('sheet-label').hidden=workbook.SheetNames.length===1;
+   showWorksheet();
+  }else if(/\.(csv|tsv)$/i.test(file.name)){
+   const content=await file.text();if(version!==fileVersion)return;el('input').value=content;
+  }else throw Error('Choose an .xlsx, .csv or .tsv file.');
+ }catch(err){if(version===fileVersion)error(err.message||'The file could not be read.');}
+ finally{if(version===fileVersion)el('validate').disabled=false;}
+});
+el('sheet').addEventListener('change',showWorksheet);
+el('input').addEventListener('input',()=>{validationVersion++;pending=null;el('accept').hidden=true;el('preview').replaceChildren();});
+el('validate').addEventListener('click',async()=>{
+ const version=++validationVersion;
+ error(); pending=null; el('accept').hidden=true; el('preview').replaceChildren();
+ if(!el('input').value.trim()){error('Choose a file or enter data before validating.');return;}
+ try {
+  const response=await fetch('/api/validate-import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:el('input').value})});
+  const result=await response.json();
+  if(version!==validationVersion)return;
+  if(!response.ok) throw Error(result.error||'Validation failed.');
+  const preview=el('preview');
+  preview.append(node('h2','Validation preview'),node('p',result.records.length+' valid rows · '+result.errors.length+' errors · '+result.warnings.length+' notices'));
+  for(const message of [...result.errors,...result.warnings]) preview.append(node('p',message));
+  for(const record of result.records.slice(0,10)) preview.append(node('p',record.scenario+' · '+record.year+' · '+record.indicator+' · '+(record.value===null?'No data':record.value+' '+record.unit)+' · '+record.source));
+  if(result.records.length>10) preview.append(node('p','Showing the first 10 valid rows.'));
+  if(!result.errors.length){pending=result.records;el('accept').hidden=false;}
+ } catch(e){if(version===validationVersion)error(e.message||'Could not reach validation. Try again.');}
+});
+el('accept').addEventListener('click',()=>{if(pending)start(pending,false);});
+el('apply').addEventListener('click',()=>{if(applyMapping()){openPage(2);updateComparison();}});
+el('filters').addEventListener('change',event=>assessmentInputChanged(event.target));
+el('generate').addEventListener('click',beginSummary);
+for(const button of document.querySelectorAll('[data-go]')) button.addEventListener('click',()=>{
+ const index=Number(button.dataset.go);
+ if(index===5){openEvidence();return;}
+ if(index===1 && !data.length){error('Load an example or import results first.');return;}
+ if(index===3){
+  if(comparison && reviewed && !el('generate').disabled){beginSummary();return;}
+  el('summary-empty').hidden=false;
+  el('summary-ready').hidden=true;
+ }
+ if(index===2){
+  el('assessment-empty').hidden=reviewed;
+  el('assessment-ready').hidden=!reviewed;
+  if(!reviewed)el('question').textContent='';
+ }
+ openPage(index);
+ if(index===2 && reviewed)updateComparison();
+});
+openPage(4,false);
+</script><script src="/impact.js" defer></script><script src="/catalogue.js" defer></script>
+<script src="/gem-reference.js" defer></script><script src="/gem-reference-view.js" defer></script></html>

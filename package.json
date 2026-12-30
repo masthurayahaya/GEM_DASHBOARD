@@ -1,0 +1,6 @@
+{
+  "name": "gem-policy-support-toolkit",
+  "private": true,
+  "scripts": { "test": "node --test" },
+  "dependencies": { "@neondatabase/serverless": "1.2.2" }
+}
