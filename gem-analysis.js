@@ -13,6 +13,65 @@ function makeGemAnalysis(dashboard) {
   ];
   const format = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 2 });
   const signed = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+  const topics = [
+    { id: 'employment', label: 'Green employment', question: 'How does green employment under Current Policy compare with saved BAU?',
+      keys: ['green-employment', 'additional-employment'], source: 'current-policy',
+      comparator: 'saved-bau', limit: 'Employment stock and its difference from BAU do not measure gross job creation.' },
+    { id: 'growth', label: 'Economic growth', question: 'What does the GEM series show about annual real GDP growth?',
+      keys: ['gdp'], source: 'current-policy',
+      limit: 'The loaded datasets do not establish a matched policy baseline for GDP growth.' },
+    { id: 'energy', label: 'Energy intensity', question: 'How does energy intensity change over the reporting period?',
+      keys: ['energy', 'gdp'], source: 'current-policy',
+      limit: 'GDP provides context for the intensity measure. These results do not establish what caused the change.' },
+    { id: 'forest', label: 'Forest cover', question: 'How does forest cover compare across the saved workbook run versions?',
+      keys: ['forest'], source: 'workbook-forest-pair',
+      limit: 'The workbook comparison describes run versions. Their policy assumptions were not supplied.' },
+    { id: 'social', label: 'Wages and household affordability', question: 'What evidence is available about bottom-decile wages and households below PAKW?',
+      keys: [], limit: 'The integrated datasets have no verified bottom-decile wage or household PAKW series.' },
+  ];
+
+  function focusFor(id, custom, theme) {
+    if (id === 'custom') {
+      const question = (typeof custom === 'string' ? custom : '').trim().slice(0, 300);
+      if (!question) return null;
+      const topic = topics.find(item => item.id === theme);
+      return { ...topic, id, question, keys: topic?.keys || [] };
+    }
+    return topics.find(item => item.id === id) || null;
+  }
+
+  function recommendComparison(focus, available) {
+    if (!focus?.source) return null;
+    const preferred = focus.source === 'workbook-forest-pair' ?
+      available.find(item => item.id.startsWith('workbook-run:')) : available.find(item => item.id === focus.source);
+    const hasCoverage = source => indicators.some(indicator => focus.keys.includes(indicator.key) &&
+      series(source, indicator).some(point => point.value != null));
+    const selected = [preferred, ...(!focus.comparator && focus.source !== 'workbook-forest-pair' ?
+      available.filter(item => item.kind === 'reference') : [])].find(item => item && hasCoverage(item));
+    if (!selected) return null;
+    const choices = comparators(selected, available);
+    const comparator = focus.source === 'workbook-forest-pair' ? choices[0] :
+      choices.find(item => item.id === focus.comparator);
+    return { selected, comparator };
+  }
+
+  function priorityOrder(items, focus, getKey = indicator => indicator.key) {
+    const keys = focus?.keys || [];
+    return [...keys.flatMap(key => items.filter(item => getKey(item) === key)),
+      ...items.filter(item => !keys.includes(getKey(item)))];
+  }
+
+  function focusInterpretation(focus, rows) {
+    if (!focus) return '';
+    if (!focus.keys.length) return focus.limit || 'Select a focus area to get evidence-based recommendations for this question.';
+    const relevant = rows.filter(row => focus.keys.includes(row.indicator.key) && row.actual?.value != null);
+    if (!relevant.length) return 'The current selection has no verified values for the recommended indicators. ' + (focus.limit || '');
+    const matches = relevant.filter(row => row.delta);
+    const detail = matches.length ? matches.map(row => row.indicator.name + ': ' + difference(row.delta) + ' against the comparator.').join(' ') :
+      'Available for the selected year: ' + relevant.map(row => row.indicator.name).join(', ') +
+      '. No matched comparator was verified for these indicators.';
+    return detail + (focus.limit ? ' ' + focus.limit : '');
+  }
 
   function series(source, indicator) {
     if (!source) return [];
@@ -97,9 +156,9 @@ function makeGemAnalysis(dashboard) {
     return names(worse) + ' moved against their preferred directions in the selected comparison.';
   }
 
-  function exportEvidence(source, baseline, rows, year) {
+  function exportEvidence(source, baseline, rows, year, focus) {
     return {
-      scenario: source.name, year, comparator: baseline?.name,
+      scenario: source.name, year, comparator: baseline?.name, policyQuestion: focus?.question,
       sources: rows.flatMap(({ indicator, actual, reference }) => [
         actual?.value != null && actual.source ? {
           indicator: indicator.name, series: source.name, reference: sourceRef(actual),
@@ -124,7 +183,8 @@ function makeGemAnalysis(dashboard) {
     };
   }
 
-  function brief(source, baseline, rows, year) {
+  function brief(source, baseline, rows, year, focus) {
+    rows = priorityOrder(rows, focus, row => row.indicator.key);
     const sections = [
       ['Key model findings', rows.filter(row => row.actual?.value != null).map(row => {
         const { indicator, actual, reference, delta } = row;
@@ -135,6 +195,10 @@ function makeGemAnalysis(dashboard) {
       })],
     ];
     if (!sections[0][1].length) sections[0][1].push('No verified selected values for this reporting year.');
+    if (focus) {
+      sections.unshift(['Policy question', [focus.question]]);
+      sections.push(['Interpretation for the policy focus', [focusInterpretation(focus, rows)]]);
+    }
     for (const dimension of ['Economic', 'Social', 'Environmental']) {
       const selected = rows.filter(row => row.indicator.dimension === dimension);
       const paired = selected.filter(row => row.delta);
@@ -162,7 +226,8 @@ function makeGemAnalysis(dashboard) {
       ...sections.map(([title, lines]) => title + '\n' + lines.map(line => '• ' + line).join('\n'))].join('\n\n');
   }
 
-  return { indicators, series, comparators, sourceNotes, coverage, results, value, difference, sourceRef, crossOutcome, brief, exportEvidence };
+  return { indicators, topics, focusFor, recommendComparison, priorityOrder, focusInterpretation,
+    series, comparators, sourceNotes, coverage, results, value, difference, sourceRef, crossOutcome, brief, exportEvidence };
 }
 
 if (typeof module !== 'undefined') module.exports = makeGemAnalysis(require('./policy-dashboard'));
@@ -176,21 +241,41 @@ if (typeof document !== 'undefined') (() => {
   const metric = el('gem-analysis-metric');
   const draft = el('gem-analysis-draft');
   const pdf = el('gem-analysis-export-pdf');
+  const question = el('gem-analysis-question');
+  const customQuestion = el('gem-analysis-custom-question');
+  const theme = el('gem-analysis-focus-theme');
+  const storageKey = 'gem-analysis-scope-v1';
+  let preferences = {};
+  try { preferences = JSON.parse(sessionStorage.getItem(storageKey) || '{}') || {}; } catch { /* storage is optional */ }
   let available = [];
   let compareOptions = [];
   let datasetRevision = 0;
   let generated;
   let exporting = false;
-  const checked = new Set(analysis.indicators.filter(item => item.key !== 'additional-employment').map(item => item.key));
-  let focusIndicator = '';
+  const checked = new Set(Array.isArray(preferences.indicators) ? preferences.indicators :
+    analysis.indicators.filter(item => item.key !== 'additional-employment').map(item => item.key));
+  let focusIndicator = preferences.trend || '';
+  options(question, [['', 'Choose a policy question'],
+    ...analysis.topics.map(item => [item.id, item.question]), ['custom', 'Write my own policy question']]);
+  question.value = typeof preferences.question === 'string' ? preferences.question : '';
+  if (question.selectedIndex < 0) question.value = '';
+  customQuestion.value = typeof preferences.custom === 'string' ? preferences.custom.slice(0, 300) : '';
+  options(theme, [['', 'No topic selected'], ...analysis.topics.map(item => [item.id, item.label])]);
+  theme.value = typeof preferences.theme === 'string' ? preferences.theme : '';
 
+  function remember(change) {
+    Object.assign(preferences, change);
+    try { sessionStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* in-page state remains available */ }
+  }
+
+  const activeFocus = () => analysis.focusFor(question.value, customQuestion.value, theme.value);
   const selectedSource = () => available.find(item => item.id === scenario.value);
   const selectedBaseline = () => compareOptions.find(item => item.id === comparator.value);
   const selectedYear = () => Number(reportingYear.value);
-  const selectedIndicators = () => analysis.indicators.filter(item => checked.has(item.key));
+  const selectedIndicators = () => analysis.priorityOrder(analysis.indicators.filter(item => checked.has(item.key)), activeFocus());
   const stateRows = () => analysis.results(selectedSource(), selectedBaseline(), selectedIndicators(), selectedYear());
   const scopeKey = () => JSON.stringify([datasetRevision, scenario.value, comparator.value, reportingYear.value,
-    selectedIndicators().map(item => item.key)]);
+    selectedIndicators().map(item => item.key), activeFocus()?.question, activeFocus()?.keys]);
 
   function updateExport() {
     const current = generated?.scope === scopeKey();
@@ -238,7 +323,8 @@ if (typeof document !== 'undefined') (() => {
     for (const dimension of ['Economic', 'Social', 'Environmental']) {
       const box = document.createElement('fieldset');
       box.append(node('legend', dimension));
-      const indicators = analysis.indicators.filter(item => item.dimension === dimension);
+      const focus = activeFocus();
+      const indicators = analysis.priorityOrder(analysis.indicators.filter(item => item.dimension === dimension), focus);
       if (!indicators.length) box.append(node('p', 'No verified social series in the integrated datasets.', 'quiet'));
       for (const indicator of indicators) {
         const label = node('label', '', 'gem-analysis-choice');
@@ -252,10 +338,12 @@ if (typeof document !== 'undefined') (() => {
           ...(selectedBaseline() ? ['Comparator: ' + availability(analysis.series(selectedBaseline(), indicator))] : []),
         ].join(' · ');
         description.append(node('strong', indicator.name), note);
+        if (focus?.keys.includes(indicator.key)) description.append(node('small', 'Recommended for the policy question', 'gem-analysis-recommended'));
         label.append(input, description);
         input.addEventListener('change', () => {
           if (input.checked) checked.add(indicator.key);
           else checked.delete(indicator.key);
+          remember({ indicators: [...checked] });
           render();
         });
         box.append(label);
@@ -295,6 +383,26 @@ if (typeof document !== 'undefined') (() => {
     const source = selectedSource();
     const baseline = selectedBaseline();
     const rows = stateRows();
+    const focus = activeFocus();
+    el('gem-analysis-custom-focus').hidden = question.value !== 'custom';
+    el('gem-analysis-active-focus').hidden = !focus;
+    el('gem-analysis-focus-text').textContent = focus?.question || '';
+    el('gem-analysis-focus-limit').textContent = focus?.limit || '';
+    const recommended = analysis.indicators.filter(item => focus?.keys.includes(item.key));
+    const recommendation = analysis.recommendComparison(focus, available);
+    const availableRecommendations = recommended.filter(item =>
+      analysis.series(source, item).some(point => point.value != null));
+    el('gem-analysis-recommended-indicators').textContent = recommended.length ?
+      'Recommended for this question: ' + recommended.map(item => item.name).join(', ') + '.' :
+      focus?.limit || '';
+    el('gem-analysis-apply-indicators').hidden = !availableRecommendations.some(item => !checked.has(item.key));
+    el('gem-analysis-recommended-scenario').textContent = recommendation ?
+      'Suggested for this question: ' + recommendation.selected.name +
+        (recommendation.comparator ? ' compared with ' + recommendation.comparator.name : '') + '.' :
+      focus ? 'No compatible scenario recommendation is available for this question.' : '';
+    el('gem-analysis-apply-scenario').hidden = !recommendation ||
+      (source?.id === recommendation.selected.id && baseline?.id === recommendation.comparator?.id);
+    el('gem-analysis-focus-interpretation').textContent = analysis.focusInterpretation(focus, rows);
     el('gem-analysis-selected-note').textContent = analysis.sourceNotes(source);
     el('gem-analysis-baseline-note').textContent = baseline ? analysis.sourceNotes(baseline) :
       'No comparator selected. Reference workbook series remain separate.';
@@ -354,17 +462,51 @@ if (typeof document !== 'undefined') (() => {
       if (Object.hasOwn(button.dataset, 'gemEvidence')) el('gem-analysis-cross-title').focus();
     });
   }
-  scenario.addEventListener('change', () => { resetComparator(true); scopeChanged(); });
-  comparator.addEventListener('change', scopeChanged);
-  reportingYear.addEventListener('change', render);
-  metric.addEventListener('change', () => { focusIndicator = metric.value; renderTrend(stateRows()); });
+  function saveScope() {
+    remember({ source: scenario.value, comparator: comparator.value, year: selectedYear() });
+  }
+  scenario.addEventListener('change', () => { resetComparator(true); scopeChanged(); saveScope(); });
+  comparator.addEventListener('change', () => { scopeChanged(); saveScope(); });
+  reportingYear.addEventListener('change', () => { saveScope(); render(); });
+  metric.addEventListener('change', () => {
+    focusIndicator = metric.value;
+    remember({ trend: focusIndicator });
+    renderTrend(stateRows());
+  });
+  function focusChanged() {
+    remember({ question: question.value, custom: customQuestion.value, theme: theme.value });
+    listIndicators();
+    render();
+  }
+  question.addEventListener('change', focusChanged);
+  customQuestion.addEventListener('input', focusChanged);
+  theme.addEventListener('change', focusChanged);
+  el('gem-analysis-apply-indicators').addEventListener('click', () => {
+    const focus = activeFocus();
+    for (const item of analysis.indicators) {
+      if (focus?.keys.includes(item.key) && analysis.series(selectedSource(), item).some(point => point.value != null)) checked.add(item.key);
+    }
+    remember({ indicators: [...checked] });
+    listIndicators();
+    render();
+  });
+  el('gem-analysis-apply-scenario').addEventListener('click', () => {
+    const recommendation = analysis.recommendComparison(activeFocus(), available);
+    if (!recommendation) return;
+    scenario.value = recommendation.selected.id;
+    resetComparator(false);
+    comparator.value = recommendation.comparator?.id || '';
+    scopeChanged();
+    saveScope();
+  });
   el('gem-analysis-generate').addEventListener('click', () => {
     const source = selectedSource();
     const baseline = selectedBaseline();
     const rows = stateRows();
     const year = selectedYear();
-    draft.value = analysis.brief(source, baseline, rows, year);
-    generated = { scope: scopeKey(), evidence: analysis.exportEvidence(source, baseline, rows, year) };
+    const focus = activeFocus();
+    draft.value = analysis.brief(source, baseline, rows, year, focus);
+    generated = { scope: scopeKey(), evidence: analysis.exportEvidence(source, baseline, rows, year, focus) };
     updateExport();
   });
   draft.addEventListener('input', updateExport);
@@ -404,13 +546,19 @@ if (typeof document !== 'undefined') (() => {
     const hadCurrent = available.some(item => item.id === 'current-policy');
     available = dashboard.sources(event.detail.workbook, event.detail.currentPolicy);
     options(scenario, available.length ? available.map(item => [item.id, item.name]) : [['', 'No dataset loaded']]);
-    if (!hadCurrent && event.detail.currentPolicy) scenario.value = 'current-policy';
+    if (available.some(item => item.id === preferences.source)) scenario.value = preferences.source;
+    else if (!hadCurrent && event.detail.currentPolicy) scenario.value = 'current-policy';
     else if (available.some(item => item.id === previous)) scenario.value = previous;
     else if (available[0]) scenario.value = available[0].id;
     scenario.disabled = !available.length;
     resetComparator(true);
+    if (scenario.value === preferences.source &&
+      (preferences.comparator === '' || compareOptions.some(item => item.id === preferences.comparator))) {
+      comparator.value = preferences.comparator;
+    }
+    if (Number.isInteger(preferences.year)) refreshYears(preferences.year);
     scopeChanged();
   });
-  showStage('indicators');
+  showStage('focus');
   scopeChanged();
 })();

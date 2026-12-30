@@ -107,6 +107,14 @@ nav[aria-label="Toolkit modules"] button[aria-current]{color:var(--policy-navy);
 .gem-analysis-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
 .gem-analysis-tabs button{padding:8px 11px;font-size:.84rem}
 .gem-analysis-tabs button[aria-current]{background:#e6f4f0;border-color:#438b7e;color:#114c44}
+.gem-policy-context{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;margin:0 0 13px;background:#e9f4f1;border-left:3px solid #187b6e;border-radius:8px}
+.gem-policy-context p{margin:0;overflow-wrap:anywhere}
+.gem-policy-context button{flex:none;font-size:.82rem;padding:6px 10px}
+#gem-analysis-question,#gem-analysis-focus-theme{width:100%}
+.gem-focus-custom{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.gem-focus-custom input{width:100%;min-width:0}
+.gem-analysis-recommended{color:#146357;font-weight:700}
+@media(max-width:600px){.gem-focus-custom{grid-template-columns:1fr}}
 #gem-analysis .policy-controls{grid-template-columns:minmax(180px,1fr) minmax(105px,.45fr) minmax(160px,1fr)}
 .gem-analysis-indicators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gem-analysis-indicators fieldset{margin:0;min-width:0;border:1px solid var(--policy-line);border-radius:10px;padding:9px}

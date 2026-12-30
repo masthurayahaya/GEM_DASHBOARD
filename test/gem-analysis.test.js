@@ -78,3 +78,32 @@ test('export captures scenario, reporting year, source references and unmatched 
   assert.equal(needsBriefPrint(evidence, 'GDP growth — annual. See 2029 → 2030.'), false);
   assert.equal(needsBriefPrint(evidence, 'Review note 中文'), true);
 });
+
+test('policy focus recommends only available aligned comparison pairs', () => {
+  const employment = analysis.focusFor('employment');
+  const suggested = analysis.recommendComparison(employment, available);
+  assert.equal(suggested.selected.id, 'current-policy');
+  assert.equal(suggested.comparator.id, 'saved-bau');
+  const forest = analysis.recommendComparison(analysis.focusFor('forest'), available);
+  assert.equal(forest.selected.id, 'workbook-run:V12');
+  assert.equal(forest.comparator.id, 'workbook-run:V13');
+  assert.equal(analysis.recommendComparison(analysis.focusFor('forest'), [available[0]]), null);
+  assert.equal(analysis.recommendComparison(analysis.focusFor('social'), available), null);
+  assert.equal(analysis.recommendComparison(analysis.focusFor('growth'), [available[3]]).selected.kind, 'reference');
+  assert.deepEqual(analysis.priorityOrder(analysis.indicators, analysis.focusFor('energy')).slice(0, 2)
+    .map(item => item.key), ['energy', 'gdp']);
+});
+
+test('uses the focus in interpretation, brief and structured export evidence', () => {
+  const [current] = available;
+  const [baseline] = analysis.comparators(current, available);
+  const focus = analysis.focusFor('custom', 'How does saved green employment compare in 2030?', 'employment');
+  const rows = analysis.results(current, baseline, analysis.indicators, 2030);
+  const draft = analysis.brief(current, baseline, rows, 2030, focus);
+  assert.match(draft, /Policy question\n• How does saved green employment compare in 2030\?/);
+  assert.ok(draft.indexOf('Green employment stock: 37') < draft.indexOf('GDP Growth: 5'));
+  assert.match(draft, /Interpretation for the policy focus\n• Green employment stock: \+7 persons/);
+  assert.match(analysis.focusInterpretation(analysis.focusFor('social'), rows), /no verified bottom-decile/);
+  assert.equal(analysis.exportEvidence(current, baseline, rows, 2030, focus).policyQuestion, focus.question);
+  assert.equal(analysis.focusFor('custom', '  ', 'employment'), null);
+});

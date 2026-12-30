@@ -1,7 +1,7 @@
 'use strict';
 
 const gemBriefSectionTitles = new Set([
-  'Key model findings', 'Economic implications', 'Social implications', 'Environmental implications',
+  'Policy question', 'Interpretation for the policy focus', 'Key model findings', 'Economic implications', 'Social implications', 'Environmental implications',
   'Potential trade-offs and synergies', 'Policy considerations', 'Limitations and assumptions',
 ]);
 
@@ -39,6 +39,7 @@ function renderGemBriefPrint(container, evidence, draft) {
     ['Selected scenario or series', evidence.scenario],
     ['Reporting year', evidence.year],
     ['Comparator', evidence.comparator || 'No comparator selected'],
+    ...(evidence.policyQuestion ? [['Policy question', evidence.policyQuestion]] : []),
   ]) {
     details.append(element('dt', label), element('dd', value));
   }
@@ -139,6 +140,7 @@ function buildGemBriefPdf(Pdf, evidence, draft) {
   write('Selected scenario or series: ' + evidence.scenario);
   write('Reporting year: ' + evidence.year);
   write('Comparator: ' + (evidence.comparator || 'No comparator selected'), { after: 4 });
+  if (evidence.policyQuestion) write('Policy question: ' + evidence.policyQuestion, { after: 4 });
 
   const context = evidence.scenario + ' · ' + evidence.year +
     (evidence.comparator ? ' · Comparator: ' + evidence.comparator : '');

@@ -95,7 +95,7 @@ nav button{line-height:1.25;min-height:48px}
 <section id="overview">
  <div class="policy-heading">
   <div><h1>Green Economy Policy Dashboard</h1><p>Economic, social and environmental outcomes from Malaysia’s GEM datasets.</p></div>
-  <div class="row"><button type="button" data-go="6">GEM data &amp; sources</button><button type="button" class="primary" data-go="7" data-gem-stage="indicators">Analyse GEM results</button></div>
+  <div class="row"><button type="button" data-go="6">GEM data &amp; sources</button><button type="button" class="primary" data-go="7" data-gem-stage="focus">Analyse GEM results</button></div>
  </div>
  <div class="policy-controls">
   <label for="policy-scenario">Scenario or reference series<select id="policy-scenario" disabled><option value="">No dataset loaded</option></select></label>
@@ -230,10 +230,15 @@ nav button{line-height:1.25;min-height:48px}
   <button type="button" data-go="6">GEM data &amp; sources</button>
  </div>
  <div id="gem-analysis-tabs" class="gem-analysis-tabs" aria-label="GEM analysis modules">
+  <button type="button" data-gem-stage="focus">Policy Focus</button>
   <button type="button" data-gem-stage="indicators">Indicator Selection</button>
   <button type="button" data-gem-stage="scenarios">Scenario Selection</button>
   <button type="button" data-gem-stage="results">Results Explorer</button>
   <button type="button" data-gem-stage="brief">AI Policy Brief</button>
+ </div>
+ <div class="gem-policy-context" id="gem-analysis-active-focus" hidden>
+  <div><strong>Policy question</strong><p id="gem-analysis-focus-text"></p></div>
+  <button type="button" data-gem-stage="focus">Change focus</button>
  </div>
  <div class="policy-controls">
   <label for="gem-analysis-scenario">Selected series<select id="gem-analysis-scenario"></select></label>
@@ -241,21 +246,34 @@ nav button{line-height:1.25;min-height:48px}
   <label for="gem-analysis-comparator">Comparator<select id="gem-analysis-comparator"></select></label>
  </div>
  <p id="gem-analysis-selection-note" class="quiet" aria-live="polite"></p>
- <section id="gem-analysis-indicators-panel" class="panel" aria-labelledby="gem-analysis-indicators-title">
+ <section id="gem-analysis-focus-panel" class="panel" aria-labelledby="gem-analysis-focus-title">
+  <h2 id="gem-analysis-focus-title">Policy Focus</h2>
+  <label for="gem-analysis-question">Policy question<select id="gem-analysis-question"></select></label>
+  <div id="gem-analysis-custom-focus" class="gem-focus-custom" hidden>
+   <label for="gem-analysis-custom-question">Your policy question<input type="text" id="gem-analysis-custom-question" maxlength="300"></label>
+   <label for="gem-analysis-focus-theme">Recommendation topic<select id="gem-analysis-focus-theme"></select></label>
+  </div>
+  <p id="gem-analysis-focus-limit" class="quiet foot"></p>
+  <button type="button" class="primary" data-gem-stage="indicators">Review indicators</button>
+ </section>
+ <section id="gem-analysis-indicators-panel" class="panel" aria-labelledby="gem-analysis-indicators-title" hidden>
   <h2 id="gem-analysis-indicators-title">Indicator Selection</h2>
+  <p id="gem-analysis-recommended-indicators" class="quiet"></p>
   <div class="gem-analysis-indicators" id="gem-analysis-indicator-groups"></div>
-  <button type="button" class="primary foot" data-gem-stage="scenarios">Review scenario scope</button>
+  <div class="row foot"><button type="button" id="gem-analysis-apply-indicators" hidden>Add available recommendations</button><button type="button" class="primary" data-gem-stage="scenarios">Review scenario scope</button></div>
  </section>
  <section id="gem-analysis-scenarios-panel" class="panel" aria-labelledby="gem-analysis-scenarios-title" hidden>
   <h2 id="gem-analysis-scenarios-title">Scenario Selection</h2>
+  <p id="gem-analysis-recommended-scenario" class="quiet"></p>
   <div class="evidence-records">
    <div><strong>Selected series</strong><p id="gem-analysis-selected-note"></p></div>
    <div><strong>Comparator</strong><p id="gem-analysis-baseline-note"></p></div>
   </div>
-  <div class="row foot"><button type="button" data-go="6">Load saved results</button><button type="button" class="primary" data-gem-stage="results">Explore results</button></div>
+  <div class="row foot"><button type="button" id="gem-analysis-apply-scenario" hidden>Use recommended scope</button><button type="button" data-go="6">Load saved results</button><button type="button" class="primary" data-gem-stage="results">Explore results</button></div>
  </section>
  <section id="gem-analysis-results-panel" class="panel" aria-labelledby="gem-analysis-results-title" hidden>
   <h2 id="gem-analysis-results-title">Results Explorer</h2>
+  <p id="gem-analysis-focus-interpretation" class="quiet"></p>
   <div class="policy-table-wrap">
    <table class="chart-table gem-analysis-results-table">
     <thead><tr><th scope="col">Indicator</th><th scope="col">Dimension</th><th scope="col">Unit</th><th scope="col">Selected</th><th scope="col">Comparator</th><th scope="col">Change</th><th scope="col">Data type</th></tr></thead>
