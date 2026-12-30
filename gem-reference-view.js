@@ -16,6 +16,12 @@
 
   const runs = () => [...(workbook?.runs || []), ...(currentPolicy ? [currentPolicy] : [])];
 
+  function sourceLabel(source) {
+    const coordinate = source.worksheet ? source.worksheet + '!' + source.cell :
+      [source.previousSavedTime, source.savedTime].filter(time => time !== undefined).join(' → ');
+    return [source.file, coordinate, source.modelVariable].join(' · ');
+  }
+
   function drawChart(figure, points, { showBauLine = false, extent } = {}) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 720 235');
@@ -34,13 +40,13 @@
     const upper = high + padding;
     const first = points[0].year;
     const last = points.at(-1).year;
-    const x = year => 92 + 604 * (year - first) / (last - first);
+    const x = year => first === last ? 394 : 92 + 604 * (year - first) / (last - first);
     const y = value => 198 - 176 * (value - lower) / (upper - lower);
     for (const level of [upper, (upper + lower) / 2, lower]) {
       add('line', { x1: 92, x2: 696, y1: y(level), y2: y(level), stroke: '#d4e0d8' });
       add('text', { x: 84, y: y(level) + 4, 'text-anchor': 'end' }, format.format(level));
     }
-    for (const year of [first, Math.round((first + last) / 2), last]) {
+    for (const year of new Set([first, Math.round((first + last) / 2), last])) {
       add('text', { x: x(year), y: 222, 'text-anchor': 'middle' }, year);
     }
     if (showBauLine) {
@@ -97,7 +103,7 @@
         row.append(node('td', format.format(comparison.current[index].value)),
           node('td', format.format(comparison.baseline[index].value)));
       }
-      row.append(node('td', value), node('td', point.type), node('td', point.source || point.sheet + '!' + point.cell));
+      row.append(node('td', value), node('td', point.type), node('td', sourceLabel(point.source)));
       return row;
     }));
     if (comparison) {
@@ -143,6 +149,23 @@
     render();
   });
   run.addEventListener('change', switchView);
+  for (const button of document.querySelectorAll('[data-gem-indicator]')) {
+    button.addEventListener('click', () => {
+      const key = button.dataset.gemIndicator;
+      if (key === 'employment' && currentPolicy?.employment) {
+        syncView('runs', currentPolicy.id);
+      } else if (workbook?.reference[key]) {
+        referenceChoice = key;
+        syncView('reference');
+      } else if (currentPolicy?.[key]) {
+        syncView('runs', currentPolicy.id);
+      }
+      if ([...indicator.options].some(option => option.value === key)) {
+        indicator.value = key;
+        render();
+      }
+    });
+  }
 
   function watchFile(input, status, extension, label, readFile, update, show) {
     let uploadId = 0;
@@ -165,7 +188,8 @@
         if (version !== uploadId) return;
         update(loaded);
         show(loaded);
-        status.textContent = 'Loaded ' + file.name + '.';
+        status.textContent = 'Loaded ' + file.name + '.' +
+          (loaded.observations ? ' ' + loaded.observations.length + ' observations, ' + loaded.issues.length + ' with a data gap or cell error.' : '');
       } catch (error) {
         if (version === uploadId) status.textContent = error.message || 'Could not read the ' + label + '.';
       }
@@ -174,7 +198,7 @@
 
   watchFile(input, status, '.xlsx', 'Reference mode workbook', async file => {
     const [xlsx, bytes] = await Promise.all([loadExcelLibrary(), file.arrayBuffer()]);
-    return read(xlsx.read(bytes, { type: 'array', sheets: ['data', 'growth of biomass'] }));
+    return read(xlsx.read(bytes, { type: 'array', sheets: ['data', 'growth of biomass'] }), file.name);
   }, loaded => { workbook = loaded; }, () => syncView('reference'));
 
   watchFile(runInput, el('gem-run-status'), '.json', 'Current Policy run file', async file => {

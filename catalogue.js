@@ -44,10 +44,11 @@ function formatDate(value) {
 }
 
 function renderList(datasets) {
+  const available = datasets.filter(item => item.status !== 'Illustrative');
   const target = el('dataset-list');
   target.replaceChildren();
-  if (!datasets.length) target.append(node('p', 'There are no published datasets yet.'));
-  for (const item of datasets) {
+  if (!available.length) target.append(node('p', 'There are no published datasets yet.'));
+  for (const item of available) {
     const card = node('article', '', 'dataset-card');
     card.append(displayStatus(item.status), node('h3', item.name + ' · v' + item.version),
       node('p', item.source),
@@ -91,7 +92,7 @@ async function showDataset(id) {
   detail.replaceChildren(title, displayStatus(dataset.status), node('p', dataset.source),
     node('h4', 'Scenario definitions'), scenarios, node('h4', 'Indicator definitions and mappings'), indicators,
     button(dataset.status === 'Unverified' ? 'Inspect in assessment' : 'Use this version in assessment', async () => {
-      if (start(dataset.records, false, '', dataset) && Object.keys(dataset.mappings).length && applyMapping()) {
+      if (start(dataset.records, dataset) && Object.keys(dataset.mappings).length && applyMapping()) {
         openPage(2);
         await updateComparison();
       }

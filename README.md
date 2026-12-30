@@ -12,6 +12,27 @@ values, the employment view verifies the reported difference and shows both
 series on the same scale. The saved BAU series is carried in the Current
 Policy export and is separate from the reference workbook.
 
+### Excel input and traceability
+
+The Reference mode importer recognizes GDP Growth and Energy Intensity on
+`data`, plus Forest Cover on `data` and `growth of biomass`. Its observation
+records carry a stable indicator ID, name, dimension, scenario identity and
+type, year, full-precision value, unit, and source file, sheet, cell and
+variable. The original cell value and unit are retained. GDP rates are
+converted from fractions to percent. Energy Intensity and Forest Cover are
+read as supplied.
+
+An updated workbook can extend the year headers while preserving the sheet,
+indicator and run-label layout. Headers must be contiguous and unique.
+Unlabelled columns are excluded. Missing or erroneous cells inside a series
+are retained as nulls with their source location. The carried-forward GDP
+rate in the audited workbook is labelled as a workbook projection from 2030.
+Review the profile if the source layout or projection method changes.
+
+Use `node --test` for parser and application checks. Synthetic fixtures are
+used for regression tests. The toolkit’s GEM entry points load source files
+locally.
+
 The MVP helps Malaysian policy officers compare existing Green Economy Model (GEM) results across scenarios, trace findings to their sources and prepare an editable policy brief. It does not run a model or generate forecasts.
 
 - [Project brief, architecture, governance and roadmap](docs/project-brief.md)
@@ -19,6 +40,6 @@ The MVP helps Malaysian policy officers compare existing Green Economy Model (GE
 - [Stakeholder acceptance tests and evaluation](docs/stakeholder-testing.md)
 - [Questionnaire](docs/stakeholder-questionnaire.md)
 - [Verification and release checklist](docs/verification.md)
-- [Demonstration CSV](demo/phase-5-demonstration.csv)
+- [Phase 5 regression fixture](demo/phase-5-demonstration.csv)
 
-Run `npm install` and `npm test` with the Node version configured in Vercel. Use a Git branch with a Vercel preview and explicitly configured non-production Neon credentials for officer testing. The built-in illustrative example can be used without an officer account.
+Run `npm install` and `npm test` with the Node version configured in Vercel. Officer testing uses explicitly configured non-production Neon credentials. The GEM workbook and saved-run viewer can be used without an officer account.

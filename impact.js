@@ -31,9 +31,6 @@ const contextGroups = new Map([
   ['jobs displaced', 'Social'], ['green jobs created', 'Social'], ['income inequality (gini)', 'Social'],
   ['coverage of transition assistance (% of displaced workers receiving support)', 'Social']
 ]);
-const samplePeriods = {
-  'GHG emissions': 'Annual result', 'System energy cost': 'Annual result'
-};
 const seriesColours = ['#3f4d59', '#14634c', '#a04324', '#584279', '#13588a', '#816000'];
 const seriesDashes = ['6 4', '', '2 4', '10 4', '8 2 2 2', '4 2'];
 let assessmentScenarios = [];
@@ -146,13 +143,12 @@ function impactMetadata(index) {
   const sourceMeta = centralDataset?.indicators?.find(item => item.name === name);
   const key = cleanIndicator(name);
   const rule = Object.hasOwn(impactRules, key) ? impactRules[key] : null;
-  const sampleDefinition = sampleIndicators.find(item => item[0] === name)?.[3];
-  const definition = sourceMeta?.definition || (sampleLoaded ? sampleDefinition : '') || framework.definition;
+  const definition = sourceMeta?.definition || framework.definition;
   const statedDefinition = definition || '';
   const cumulative = /\b(?:cumulative|running total|to date)\b/i.test(statedDefinition);
   const annual = /\b(?:annual|annually|per year)\b/i.test(statedDefinition);
   const period = cumulative && annual ? 'Annual or cumulative basis needs clarification' : cumulative ? 'Cumulative result' :
-    annual ? 'Annual result' : (sampleLoaded && samplePeriods[name]) || 'Reporting value · annual or cumulative basis unspecified';
+    annual ? 'Annual result' : 'Reporting value · annual or cumulative basis unspecified';
   return { name, label: framework.name, thrust: framework.imported ? 'No official strategic thrust mapped' : framework.thrust,
     group: rule?.[0] || contextGroups.get(key) || 'Unclassified', direction: rule?.[1], definition: definition || rule?.[2] || 'Definition not supplied',
     rule: rule?.[3], period };

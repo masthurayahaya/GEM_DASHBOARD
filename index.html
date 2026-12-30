@@ -131,22 +131,21 @@ nav button{line-height:1.25;min-height:48px}
    </div>
    <p class="subtitle">From Model Results to Policy Insights</p>
    <p class="intro">Compare Malaysia’s modelled green economy scenarios, see how policy options affect key outcomes, and prepare evidence for policy discussions.</p>
-   <div class="row actions"><button type="button" class="primary" data-sample>Explore worked example</button><button type="button" data-go="0">Import results</button><button type="button" data-go="0" data-catalogue-link>Browse central datasets</button></div>
+   <div class="row actions"><button type="button" class="primary" data-go="6">Explore GEM results</button><button type="button" data-go="0">Import results</button><button type="button" data-go="0" data-catalogue-link>Browse central datasets</button></div>
   </div>
   <aside class="dataset" aria-labelledby="available-dataset">
-   <span class="status">Illustrative dataset</span>
-   <h2 id="available-dataset">Renewable energy pathways</h2>
-   <p>GEM worked example · 2030 and 2035</p>
-   <ul id="sample-scenarios"></ul>
+   <span class="status">GEM datasets</span>
+   <h2 id="available-dataset">Reference data and model runs</h2>
+   <p>Load a Reference mode workbook or a Current Policy run to explore approved indicators and their sources.</p>
   </aside>
  </div>
  <div class="policy-topics">
   <h2>What would you like to assess?</h2>
   <div class="topic-grid">
-   <button type="button" data-sample="Real GDP"><strong>Economic growth</strong><span>How does real GDP change across the pathways?</span><span class="action">Explore GDP →</span></button>
-   <button type="button" data-sample="GHG emissions"><strong>Climate mitigation</strong><span>How do the pathways affect greenhouse gas emissions?</span><span class="action">Explore emissions →</span></button>
-   <button type="button" data-sample="System energy cost"><strong>Energy transition</strong><span>How do system-wide energy costs compare?</span><span class="action">Explore energy costs →</span></button>
-   <button type="button" data-sample="Employment"><strong>Social outcomes</strong><span>What do the available results show about employment?</span><span class="action">Explore employment →</span></button>
+   <button type="button" data-go="6" data-gem-indicator="gdp"><strong>Economic growth</strong><span>Track annual real GDP growth.</span><span class="action">Explore GDP →</span></button>
+   <button type="button" data-go="6" data-gem-indicator="forest"><strong>Forest cover</strong><span>Review forest area in hectares.</span><span class="action">Explore forest cover →</span></button>
+   <button type="button" data-go="6" data-gem-indicator="energy"><strong>Energy intensity</strong><span>Review energy demand per million LCU of real GDP.</span><span class="action">Explore energy intensity →</span></button>
+   <button type="button" data-go="6" data-gem-indicator="employment"><strong>Green employment</strong><span>Compare Current Policy and saved BAU green employment.</span><span class="action">Explore employment →</span></button>
   </div>
  </div>
  <div class="panel" id="current-dataset" hidden><h2>Current session</h2><p id="current-dataset-details"></p><button type="button" data-go="1">Review indicator selection</button></div>
@@ -166,10 +165,10 @@ nav button{line-height:1.25;min-height:48px}
   <div id="dataset-detail" hidden></div>
  </div>
 </div>
-<div class="panel"><h2>Worked example</h2><p>Compare two renewable energy pathways using illustrative figures.</p><button class="primary" id="sample">Load worked example</button></div>
-<div class="panel"><h2>Import your own results</h2><p class="quiet">Personal results are unverified and available only in your current session. Technical officers can separately submit validated results to the central catalogue.</p><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank. Use illustrative data for this prototype.</p><label>Excel, CSV or TSV file<input id="file" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label><label id="sheet-label" hidden>Worksheet<select id="sheet"></select></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button><button type="button" class="foot" id="review-central-import" hidden>Prepare a central dataset version</button></div><form id="dataset-review" class="panel" hidden><h2>Review a central dataset version</h2><p id="review-message" role="status"></p><div class="row" id="dataset-metadata"><label>Dataset key<input name="key" required maxlength="64" pattern="[a-z0-9][a-z0-9\-]{0,63}"></label><label>Dataset name<input name="name" required maxlength="160"></label><label>Source or reference<input name="source" required maxlength="1000"></label></div><div id="review-fields"></div><button class="primary">Save as unverified</button></form></section>
+<div class="panel"><h2>GEM results</h2><p>Load the Reference mode workbook or a Current Policy run in the GEM viewer.</p><button type="button" class="primary" data-go="6">Open GEM Reference &amp; Runs</button></div>
+<div class="panel"><h2>Import your own results</h2><p class="quiet">Personal results are unverified and available only in your current session. Technical officers can separately submit validated results to the central catalogue.</p><p>Use these columns in order: scenario, year, indicator, unit, value, source, assumptions, basis, reference_scenario. Use absolute or percent_change for basis, and % as the unit for percentage changes. Leave unavailable values blank.</p><label>Excel, CSV or TSV file<input id="file" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label><label id="sheet-label" hidden>Worksheet<select id="sheet"></select></label><label>Paste from a spreadsheet or enter CSV rows<textarea id="input" spellcheck="false" placeholder="scenario,year,indicator,unit,value,source,assumptions,basis,reference_scenario"></textarea></label><button class="primary foot" id="validate">Validate results</button><div id="preview" aria-live="polite"></div><button class="primary foot" id="accept" hidden>Continue to mapping</button><button type="button" class="foot" id="review-central-import" hidden>Prepare a central dataset version</button></div><form id="dataset-review" class="panel" hidden><h2>Review a central dataset version</h2><p id="review-message" role="status"></p><div class="row" id="dataset-metadata"><label>Dataset key<input name="key" required maxlength="64" pattern="[a-z0-9][a-z0-9\-]{0,63}"></label><label>Dataset name<input name="name" required maxlength="160"></label><label>Source or reference<input name="source" required maxlength="1000"></label></div><div id="review-fields"></div><button class="primary">Save as unverified</button></form></section>
 <section id="mapping" hidden><h1>Framework mapping</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0">Import results</button><button type="button" data-go="1" aria-current="page">Framework mapping</button></div><p class="quiet">Select indicators with modelled values. Additional dataset indicators appear alongside the framework.</p><div class="panel"><h2>Green Economy Framework</h2><p>Available indicators are grouped by strategic thrust.</p><div id="catalogue">Loading catalogue…</div><button class="primary foot" id="apply">Continue to comparison</button></div></section>
-<section id="compare" hidden><h1>Impact Assessment</h1><p id="question" class="quiet"></p><div id="assessment-empty" class="panel"><p>Choose a dataset and select indicators to compare a baseline with one or more alternatives.</p><button type="button" data-sample>Explore worked example</button> <button type="button" data-go="0" data-catalogue-link>Browse or import datasets</button></div><div id="assessment-ready" hidden><div class="panel"><div class="row"><button type="button" data-go="0" data-catalogue-link>Change dataset</button><button type="button" data-go="1">Change indicators</button></div><h2 class="foot">Set assessment scope</h2><div class="row" id="filters">
+<section id="compare" hidden><h1>Impact Assessment</h1><p id="question" class="quiet"></p><div id="assessment-empty" class="panel"><p>Choose a dataset and select indicators to compare a baseline with one or more alternatives.</p><button type="button" data-go="6">Explore GEM results</button> <button type="button" data-go="0" data-catalogue-link>Browse or import datasets</button></div><div id="assessment-ready" hidden><div class="panel"><div class="row"><button type="button" data-go="0" data-catalogue-link>Change dataset</button><button type="button" data-go="1">Change indicators</button></div><h2 class="foot">Set assessment scope</h2><div class="row" id="filters">
 <label>Baseline<select id="baseline"></select></label>
 <fieldset><legend>Alternative scenarios</legend><div id="alternatives"></div></fieldset>
 <label>Reporting year<select id="year"></select></label>
@@ -221,7 +220,6 @@ nav button{line-height:1.25;min-height:48px}
  </div>
 </section>
 </main>
-<script src="/gem-example.js"></script>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
@@ -230,7 +228,7 @@ let catalogue = [];
 const fmt = new Intl.NumberFormat('en-MY',{maximumFractionDigits:4});
 const signed = new Intl.NumberFormat('en-MY',{signDisplay:'exceptZero',maximumFractionDigits:4});
 let centralDataset = null;
-let data = [], mapping = new Map(), chosenIndicators = new Map(), catalogueChoices = new Map(), activeSelections = [], reviewed = false, sampleLoaded = false, draftKey = '', pending = null;
+let data = [], mapping = new Map(), chosenIndicators = new Map(), catalogueChoices = new Map(), activeSelections = [], reviewed = false, draftKey = '', pending = null;
 function node(tag, text, className) {
  const item=document.createElement(tag);
  item.textContent=text;
@@ -256,21 +254,17 @@ function options(select, choices) {
   const option=node('option',label); option.value=value; return option;
  }));
 }
-function start(records, illustrative, indicator='', dataset=null) {
+function start(records, dataset=null) {
  if(!catalogue.length){error('The framework catalogue is still loading. Try again shortly.');return false;}
- comparison=null;requestVersion++;data=records;sampleLoaded=illustrative;reviewed=false;draftKey='';el('draft').value='';
+ comparison=null;requestVersion++;data=records;reviewed=false;draftKey='';el('draft').value='';
  centralDataset=dataset;
  resetAssessmentInputs();
- el('dataset-label').textContent=dataset?dataset.status+' · '+dataset.name+' v'+dataset.version:illustrative?'Illustrative sample data':'Unverified · personal session';
+ el('dataset-label').textContent=dataset?dataset.status+' · '+dataset.name+' v'+dataset.version:'Unverified · personal session';
  renderCatalogue();
  const scenarios=[...new Set(records.flatMap(row=>[row.reference_scenario,row.scenario]).filter(Boolean))];
  const years=[...new Set(records.map(row=>row.year))].sort();
  el('current-dataset-details').textContent=el('dataset-label').textContent+' · '+scenarios.join(', ')+' · '+years.join(', ');
  el('current-dataset').hidden=false;
- if(indicator) {
-  const match=[...catalogueChoices.values()].find(entry=>entry.getMatch()===indicator);
-  if(match) match.choice.checked=true;
- }
  openPage(1);
  return true;
 }
@@ -360,12 +354,6 @@ async function loadCatalogue(){
  } catch(e){el('catalogue').textContent=e.message;error('The framework catalogue could not be loaded. Reload the page and try again.');}
 }
 loadCatalogue();
-function loadExample(indicator='') { start(exampleRecords(),true,indicator); }
-el('sample-scenarios').replaceChildren(...names.map(name=>node('li',name)));
-el('sample').addEventListener('click',()=>loadExample());
-for(const button of document.querySelectorAll('[data-sample]')) {
- button.addEventListener('click',()=>loadExample(button.dataset.sample));
-}
 let workbook=null, fileVersion=0, validationVersion=0, xlsxLoader=null;
 function clearImport(){
  validationVersion++;pending=null;el('accept').hidden=true;el('preview').replaceChildren();el('input').value='';
@@ -432,7 +420,7 @@ el('validate').addEventListener('click',async()=>{
   if(!result.errors.length){pending=result.records;el('accept').hidden=false;}
  } catch(e){if(version===validationVersion)error(e.message||'Could not reach validation. Try again.');}
 });
-el('accept').addEventListener('click',()=>{if(pending)start(pending,false);});
+el('accept').addEventListener('click',()=>{if(pending)start(pending);});
 el('apply').addEventListener('click',()=>{if(applyMapping()){openPage(2);updateComparison();}});
 el('filters').addEventListener('change',event=>assessmentInputChanged(event.target));
 el('generate').addEventListener('click',beginSummary);
