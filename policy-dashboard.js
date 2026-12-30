@@ -164,6 +164,8 @@ if (typeof document !== 'undefined') (() => {
     return svg;
   }
 
+  GEM_POLICY_DASHBOARD.chart = chart;
+
   function number(point) { return point?.value == null ? '—' : format.format(point.value); }
 
   function differenceText(delta) {

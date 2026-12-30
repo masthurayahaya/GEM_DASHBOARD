@@ -85,9 +85,9 @@ nav button{line-height:1.25;min-height:48px}
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span><span id="policy-header-scope" hidden>No GEM source loaded</span></header>
 <main><nav aria-label="Toolkit modules">
 <button type="button" data-go="4">Overview &amp; Policy Explorer</button>
-<button type="button" data-go="2">Impact Assessment</button>
-<button type="button" data-go="5">Trade-offs &amp; Evidence</button>
-<button type="button" data-go="3">Policy Insights</button>
+<button type="button" data-go="7" data-gem-stage="results">Impact Assessment</button>
+<button type="button" data-go="7" data-gem-stage="results" data-gem-evidence>Trade-offs &amp; Evidence</button>
+<button type="button" data-go="7" data-gem-stage="brief">Policy Insights</button>
 <button type="button" data-go="0">Data &amp; Framework Management</button>
 <button type="button" data-go="6">GEM Reference &amp; Runs</button>
 </nav>
@@ -95,7 +95,7 @@ nav button{line-height:1.25;min-height:48px}
 <section id="overview">
  <div class="policy-heading">
   <div><h1>Green Economy Policy Dashboard</h1><p>Economic, social and environmental outcomes from Malaysia’s GEM datasets.</p></div>
-  <button type="button" data-go="6">GEM data &amp; sources</button>
+  <div class="row"><button type="button" data-go="6">GEM data &amp; sources</button><button type="button" class="primary" data-go="7" data-gem-stage="indicators">Analyse GEM results</button></div>
  </div>
  <div class="policy-controls">
   <label for="policy-scenario">Scenario or reference series<select id="policy-scenario" disabled><option value="">No dataset loaded</option></select></label>
@@ -224,11 +224,80 @@ nav button{line-height:1.25;min-height:48px}
   </details>
  </div>
 </section>
+<section id="gem-analysis" hidden>
+ <div class="policy-heading">
+  <div><h1 id="gem-analysis-title">GEM Analysis</h1><p>Explore and brief from saved results.</p></div>
+  <button type="button" data-go="6">GEM data &amp; sources</button>
+ </div>
+ <div id="gem-analysis-tabs" class="gem-analysis-tabs" aria-label="GEM analysis modules">
+  <button type="button" data-gem-stage="indicators">Indicator Selection</button>
+  <button type="button" data-gem-stage="scenarios">Scenario Selection</button>
+  <button type="button" data-gem-stage="results">Results Explorer</button>
+  <button type="button" data-gem-stage="brief">AI Policy Brief</button>
+ </div>
+ <div class="policy-controls">
+  <label for="gem-analysis-scenario">Selected series<select id="gem-analysis-scenario"></select></label>
+  <label for="gem-analysis-year">Reporting year<select id="gem-analysis-year"></select></label>
+  <label for="gem-analysis-comparator">Comparator<select id="gem-analysis-comparator"></select></label>
+ </div>
+ <p id="gem-analysis-selection-note" class="quiet" aria-live="polite"></p>
+ <section id="gem-analysis-indicators-panel" class="panel" aria-labelledby="gem-analysis-indicators-title">
+  <h2 id="gem-analysis-indicators-title">Indicator Selection</h2>
+  <div class="gem-analysis-indicators" id="gem-analysis-indicator-groups"></div>
+  <button type="button" class="primary foot" data-gem-stage="scenarios">Review scenario scope</button>
+ </section>
+ <section id="gem-analysis-scenarios-panel" class="panel" aria-labelledby="gem-analysis-scenarios-title" hidden>
+  <h2 id="gem-analysis-scenarios-title">Scenario Selection</h2>
+  <div class="evidence-records">
+   <div><strong>Selected series</strong><p id="gem-analysis-selected-note"></p></div>
+   <div><strong>Comparator</strong><p id="gem-analysis-baseline-note"></p></div>
+  </div>
+  <div class="row foot"><button type="button" data-go="6">Load saved results</button><button type="button" class="primary" data-gem-stage="results">Explore results</button></div>
+ </section>
+ <section id="gem-analysis-results-panel" class="panel" aria-labelledby="gem-analysis-results-title" hidden>
+  <h2 id="gem-analysis-results-title">Results Explorer</h2>
+  <div class="policy-table-wrap">
+   <table class="chart-table gem-analysis-results-table">
+    <thead><tr><th scope="col">Indicator</th><th scope="col">Dimension</th><th scope="col">Unit</th><th scope="col">Selected</th><th scope="col">Comparator</th><th scope="col">Change</th><th scope="col">Data type</th></tr></thead>
+    <tbody id="gem-analysis-results-body"></tbody>
+   </table>
+  </div>
+  <section class="evidence" aria-labelledby="gem-analysis-cross-title">
+   <h3 id="gem-analysis-cross-title" tabindex="-1">Trade-offs and synergies</h3>
+   <p id="gem-analysis-cross-outcomes"></p>
+  </section>
+  <div id="gem-analysis-trend-block" class="foot">
+   <label for="gem-analysis-metric">Trend indicator<select id="gem-analysis-metric"></select></label>
+   <figure class="gem-analysis-trend" aria-labelledby="gem-analysis-trend-title">
+    <strong id="gem-analysis-trend-title"></strong>
+    <div id="gem-analysis-trend-chart"></div>
+    <figcaption class="quiet">
+     <span id="gem-analysis-trend-unit"></span>
+     <span class="policy-legend">Selected series</span>
+     <span class="policy-legend baseline" id="gem-analysis-trend-baseline">Comparator</span>
+     <span class="policy-legend projection" id="gem-analysis-trend-projection">Workbook projection</span>
+    </figcaption>
+   </figure>
+   <ul id="gem-analysis-trend-evidence"></ul>
+   <details><summary>Annual values and sources</summary><div class="policy-table-wrap">
+    <table class="chart-table"><thead><tr><th scope="col">Year</th><th scope="col">Selected</th><th scope="col">Comparator</th><th scope="col">Data type</th><th scope="col">Source</th></tr></thead><tbody id="gem-analysis-annual-values"></tbody></table>
+   </div></details>
+  </div>
+  <div class="row foot"><button type="button" class="primary" data-gem-stage="brief">Open Policy Brief</button><button type="button" data-go="2">Personal or catalogue assessment</button></div>
+ </section>
+ <section id="gem-analysis-brief-panel" class="panel" aria-labelledby="gem-analysis-brief-title" hidden>
+  <h2 id="gem-analysis-brief-title">AI Policy Brief</h2>
+  <p class="quiet">Generate an editable draft from the selected results using evidence rules. Review it before sharing.</p>
+  <div class="row"><button type="button" class="primary" id="gem-analysis-generate">Generate policy brief</button><button type="button" data-go="3">Personal or catalogue brief</button></div>
+  <p id="gem-analysis-brief-status" role="status" class="quiet"></p>
+  <label for="gem-analysis-draft">Policy brief draft<textarea id="gem-analysis-draft" rows="16"></textarea></label>
+ </section>
+</section>
 </main>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
-const pages = ['import','mapping','compare','summary','overview','evidence-page','gem-reference'];
+const pages = ['import','mapping','compare','summary','overview','evidence-page','gem-reference','gem-analysis'];
 let catalogue = [];
 const fmt = new Intl.NumberFormat('en-MY',{maximumFractionDigits:4});
 const signed = new Intl.NumberFormat('en-MY',{signDisplay:'exceptZero',maximumFractionDigits:4});
@@ -243,7 +312,7 @@ function node(tag, text, className) {
 function error(message='') { el('error').textContent=message; }
 function openPage(index, focus=true) {
  error();
- el('dataset-label').hidden=index===4;
+ el('dataset-label').hidden=index===4||index===7;
  el('policy-header-scope').hidden=index!==4;
  for(const [i,id] of pages.entries()) el(id).hidden=i!==index;
  for(const button of document.querySelectorAll('nav [data-go]')) {
@@ -450,4 +519,4 @@ for(const button of document.querySelectorAll('[data-go]')) button.addEventListe
 });
 openPage(4,false);
 </script><script src="/impact.js" defer></script><script src="/catalogue.js" defer></script>
-<script src="/gem-reference.js" defer></script><script src="/policy-dashboard.js" defer></script><script src="/gem-reference-view.js" defer></script></html>
+<script src="/gem-reference.js" defer></script><script src="/policy-dashboard.js" defer></script><script src="/gem-analysis.js" defer></script><script src="/gem-reference-view.js" defer></script></html>

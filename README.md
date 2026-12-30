@@ -12,6 +12,13 @@ values, the employment view verifies the reported difference and shows both
 series on the same scale. The saved BAU series is carried in the Current
 Policy export and is separate from the reference workbook.
 
+Open **Analyse GEM results** on the overview to select indicators, review the
+saved scenario scope, explore trends and generate an editable policy brief.
+Current Policy can be compared with its saved BAU for green employment.
+Named forest runs from the same workbook can be compared as run versions.
+The reference workbook series has its own view. The brief uses rules over
+the selected observations and carries their source references into the draft.
+
 ### Excel input and traceability
 
 The Reference mode importer recognizes GDP Growth and Energy Intensity on

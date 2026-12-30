@@ -104,3 +104,26 @@ nav[aria-label="Toolkit modules"] button[aria-current]{color:var(--policy-navy);
 @media(max-width:670px){.policy-heading{align-items:start;flex-direction:column;gap:8px}.policy-groups{grid-template-columns:1fr}[data-dimension="environmental"] .policy-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.policy-detail-grid{grid-template-columns:1fr}.policy-card{min-height:138px}}
 @media(max-width:480px){nav[aria-label="Toolkit modules"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.policy-controls{grid-template-columns:1fr}}
+.gem-analysis-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.gem-analysis-tabs button{padding:8px 11px;font-size:.84rem}
+.gem-analysis-tabs button[aria-current]{background:#e6f4f0;border-color:#438b7e;color:#114c44}
+#gem-analysis .policy-controls{grid-template-columns:minmax(180px,1fr) minmax(105px,.45fr) minmax(160px,1fr)}
+.gem-analysis-indicators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gem-analysis-indicators fieldset{margin:0;min-width:0;border:1px solid var(--policy-line);border-radius:10px;padding:9px}
+.gem-analysis-indicators legend{font-weight:700;color:var(--policy-navy);padding:0 6px}
+.gem-analysis-choice{display:flex;align-items:flex-start;gap:8px;padding:8px 4px}
+.gem-analysis-choice input{width:16px;height:16px;flex:none;margin-top:4px;accent-color:var(--policy-run)}
+.gem-analysis-choice small{display:block;font-weight:400;overflow-wrap:anywhere}
+.gem-analysis-results-table{min-width:660px}
+.gem-analysis-results-table td[data-outcome=favourable]{color:#09644d}
+.gem-analysis-results-table td[data-outcome=unfavourable]{color:#973c26}
+.gem-analysis-trend{margin:14px 0;background:#f2f7fa;border-radius:10px;padding:12px}
+.gem-analysis-trend svg{display:block;width:100%;max-width:720px}
+.gem-analysis-trend svg text{font:11px "DM Sans",system-ui,sans-serif;fill:#516779}
+.gem-analysis-trend figcaption{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem}
+#gem-analysis-metric{max-width:340px}
+#gem-analysis-trend-evidence{font-size:.83rem;overflow-wrap:anywhere}
+#gem-analysis-cross-title{margin:0 0 4px}
+#gem-analysis-brief-status{margin:10px 0}
+@media(max-width:720px){.gem-analysis-indicators{grid-template-columns:1fr}#gem-analysis .policy-controls{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){#gem-analysis .policy-controls{grid-template-columns:1fr}}
