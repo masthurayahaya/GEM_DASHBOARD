@@ -2,16 +2,19 @@
 
 (() => {
   const input = el('gem-file');
+  const runInput = el('gem-run-file');
   const view = el('gem-view');
   const indicator = el('gem-indicator');
   const run = el('gem-run');
   const status = el('gem-status');
   const results = el('gem-results');
   const format = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 4 });
-  const { definitions, read } = GEM_REFERENCE;
-  let series;
-  let uploadId = 0;
+  const { definitions, read, runDefinitions, readRun } = GEM_REFERENCE;
+  let workbook;
+  let currentPolicy;
   let referenceChoice = 'gdp';
+
+  const runs = () => [...(workbook?.runs || []), ...(currentPolicy ? [currentPolicy] : [])];
 
   function drawChart(points) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -64,19 +67,21 @@
   function render() {
     const showingRun = view.value === 'runs';
     const key = indicator.value;
-    const definition = definitions[key];
-    const selectedRun = series.runs.find(item => item.id === run.value);
-    const points = showingRun ? selectedRun[key] : series.reference[key];
-    const runNote = 'Run coverage includes the reference period. The projection cutoff has not been confirmed.';
-    el('gem-title').textContent = definition.name + (showingRun ? ' · ' + selectedRun.id : '');
-    el('gem-note').textContent = definition.note + (showingRun ? ' ' + runNote : '');
+    const selectedRun = showingRun ? runs().find(item => item.id === run.value) : undefined;
+    const points = selectedRun ? selectedRun[key] : workbook.reference[key];
+    const definition = selectedRun?.model ? runDefinitions[key] : definitions[key];
+    const runNote = selectedRun?.model
+      ? ' Model: ' + selectedRun.model + '. ' + selectedRun.annualSampling
+      : selectedRun ? ' Run coverage includes the reference period. The projection cutoff has not been confirmed.' : '';
+    el('gem-title').textContent = definitions[key].name + (selectedRun ? ' · ' + selectedRun.id : '');
+    el('gem-note').textContent = definition.note + runNote;
     el('gem-caption').textContent = definition.unit + (!showingRun && key === 'gdp' ? ' · dashed line: workbook projection' : '');
     el('gem-rows').replaceChildren(...points.map(point => {
       const value = point.quality || format.format(point.value);
       const row = document.createElement('tr');
       const year = node('th', point.year);
       year.scope = 'row';
-      row.append(year, node('td', value), node('td', point.type), node('td', point.sheet + '!' + point.cell));
+      row.append(year, node('td', value), node('td', point.type), node('td', point.source || point.sheet + '!' + point.cell));
       return row;
     }));
     drawChart(points);
@@ -86,10 +91,28 @@
   function switchView() {
     const showingRun = view.value === 'runs';
     el('gem-run-control').hidden = !showingRun;
-    const keys = showingRun ? ['forest'] : Object.keys(definitions);
+    const previousChoice = showingRun ? indicator.value : referenceChoice;
+    const selected = showingRun ? runs().find(item => item.id === run.value) : workbook.reference;
+    const keys = Object.keys(definitions).filter(key => Object.hasOwn(selected, key));
     options(indicator, keys.map(key => [key, definitions[key].name]));
-    indicator.value = showingRun ? 'forest' : referenceChoice;
+    indicator.value = keys.includes(previousChoice) ? previousChoice : keys[0];
     render();
+  }
+
+  function syncView(preferred = view.value, preferredRun = run.value) {
+    const availableRuns = runs();
+    const views = [];
+    if (workbook) views.push(['reference', 'Reference workbook series']);
+    if (availableRuns.length) views.push(['runs', 'Named model runs']);
+    if (!views.length) {
+      results.hidden = true;
+      return;
+    }
+    options(view, views);
+    if (views.some(([value]) => value === preferred)) view.value = preferred;
+    options(run, availableRuns.map(item => [item.id, item.id]));
+    if (availableRuns.some(item => item.id === preferredRun)) run.value = preferredRun;
+    switchView();
   }
 
   view.addEventListener('change', switchView);
@@ -97,30 +120,45 @@
     if (view.value === 'reference') referenceChoice = indicator.value;
     render();
   });
-  run.addEventListener('change', render);
-  input.addEventListener('change', async () => {
-    const version = ++uploadId;
-    results.hidden = true;
-    series = undefined;
-    status.textContent = '';
-    const file = input.files[0];
-    if (!file) return;
-    if (!/\.xlsx$/i.test(file.name) || file.size > 2_000_000) {
-      status.textContent = 'Choose the Reference mode .xlsx workbook under 2 MB.';
-      return;
-    }
-    status.textContent = 'Reading workbook…';
-    try {
-      const [xlsx, bytes] = await Promise.all([loadExcelLibrary(), file.arrayBuffer()]);
-      if (version !== uploadId) return;
-      series = read(xlsx.read(bytes, { type: 'array', sheets: ['data', 'growth of biomass'] }));
-      view.value = 'reference';
-      referenceChoice = 'gdp';
-      options(run, series.runs.map(item => [item.id, item.id]));
-      switchView();
-      status.textContent = 'Loaded ' + file.name + '.';
-    } catch (error) {
-      if (version === uploadId) status.textContent = error.message || 'Could not read the workbook.';
-    }
+  run.addEventListener('change', switchView);
+
+  function watchFile(input, status, extension, label, readFile, update, show) {
+    let uploadId = 0;
+    input.addEventListener('change', async () => {
+      const version = ++uploadId;
+      status.textContent = '';
+      const file = input.files[0];
+      if (!file) {
+        update(undefined);
+        syncView();
+        return;
+      }
+      if (!file.name.toLowerCase().endsWith(extension) || file.size > 2_000_000) {
+        status.textContent = 'Choose the ' + label + ' under 2 MB.';
+        return;
+      }
+      status.textContent = 'Reading ' + label + '…';
+      try {
+        const loaded = await readFile(file);
+        if (version !== uploadId) return;
+        update(loaded);
+        show(loaded);
+        status.textContent = 'Loaded ' + file.name + '.';
+      } catch (error) {
+        if (version === uploadId) status.textContent = error.message || 'Could not read the ' + label + '.';
+      }
+    });
+  }
+
+  watchFile(input, status, '.xlsx', 'Reference mode workbook', async file => {
+    const [xlsx, bytes] = await Promise.all([loadExcelLibrary(), file.arrayBuffer()]);
+    return read(xlsx.read(bytes, { type: 'array', sheets: ['data', 'growth of biomass'] }));
+  }, loaded => { workbook = loaded; }, () => syncView('reference'));
+
+  watchFile(runInput, el('gem-run-status'), '.json', 'Current Policy run file', async file => {
+    return readRun(JSON.parse(await file.text()));
+  }, loaded => { currentPolicy = loaded; }, loaded => {
+    indicator.value = 'gdp';
+    syncView('runs', loaded.id);
   });
 })();

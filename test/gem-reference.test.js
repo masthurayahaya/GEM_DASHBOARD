@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { read } = require('../gem-reference');
+const { read, readRun, runDefinitions } = require('../gem-reference');
 
 function workbook() {
   const data = { A1: { v: 'Time' } };
@@ -49,4 +49,36 @@ test('rejects a shifted year header or mismatched run labels', () => {
   const wrongRun = workbook();
   wrongRun.Sheets['growth of biomass'].D2 = { v: 'unrelated run' };
   assert.throws(() => read(wrongRun), /do not match the run header/);
+});
+
+function packet() {
+  return {
+    format: 'gem-annual-run-v1', run: 'Current Policy Scenario', model: 'Example.mdl',
+    source: 'Example.vdf', sourceSha256: 'a'.repeat(64), annualSampling: 'Every twelfth observation.',
+    rows: [
+      { year: 2020, time: 2020.01, realGdp: 50_000_000, energyDemand: 100, forest: 24 },
+      { year: 2021, time: 2021.01, realGdp: 52_000_000, energyDemand: 104, forest: 23 },
+    ],
+  };
+}
+
+test('keeps Current Policy in a saved run and derives annual GDP growth and energy intensity', () => {
+  const run = readRun(packet());
+  assert.equal(run.reference, undefined);
+  assert.equal(run.gdp[0].value, null);
+  assert.equal(run.gdp[0].quality, 'No prior-year value');
+  assert.ok(Math.abs(run.gdp[1].value - 4) < 1e-10);
+  assert.equal(run.gdp[1].source, 'Example.vdf · 2020.01 → 2021.01');
+  assert.deepEqual(run.energy.map(point => point.value), [2, 2]);
+  assert.deepEqual(run.forest.map(point => point.value), [24, 23]);
+  assert.equal(runDefinitions.energy.unit, 'TJ per million LCU');
+  assert.equal(runDefinitions.forest.unit, 'ha');
+});
+
+test('rejects gaps, incorrect timestamps, and invalid GDP denominators', () => {
+  for (const change of [{ year: 2022, time: 2022 }, { time: 2020.01 }, { realGdp: 0 }]) {
+    const invalid = packet();
+    Object.assign(invalid.rows[1], change);
+    assert.throws(() => readRun(invalid), /invalid annual observation/);
+  }
 });

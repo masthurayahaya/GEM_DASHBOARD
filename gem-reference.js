@@ -75,7 +75,51 @@ const GEM_REFERENCE = (() => {
     };
   }
 
-  return { definitions, read };
+  const runDefinitions = {
+    gdp: { unit: '%', note: 'Year-on-year change in saved total real GDP using the same annual sample in consecutive years.' },
+    energy: { unit: 'TJ per million LCU', note: 'Saved total normalized energy demand divided by real GDP in millions of local currency units.' },
+    forest: { unit: 'ha', note: 'Saved forest area from the GEM run.' },
+  };
+
+  function readRun(packet) {
+    if (packet?.format !== 'gem-annual-run-v1' ||
+        ![packet.run, packet.source, packet.model, packet.annualSampling].every(value =>
+          typeof value === 'string' && value.trim() && value.length <= 240) ||
+        !/^[a-f0-9]{64}$/i.test(packet.sourceSha256 || '') ||
+        !Array.isArray(packet.rows) || packet.rows.length < 2) {
+      throw Error('Choose a GEM annual run JSON file with source and sampling metadata.');
+    }
+    const run = {
+      id: packet.run, source: packet.source, sourceSha256: packet.sourceSha256,
+      model: packet.model, annualSampling: packet.annualSampling, gdp: [], energy: [], forest: [],
+    };
+    for (const [index, row] of packet.rows.entries()) {
+      const previous = packet.rows[index - 1];
+      if (!row || !Number.isInteger(row.year) || row.year < 1900 || row.year > 2200 ||
+          ![row.time, row.realGdp, row.energyDemand, row.forest].every(Number.isFinite) ||
+          Math.abs(row.time - row.year) >= 1 / 12 ||
+          row.realGdp <= 0 || row.energyDemand < 0 || row.forest < 0 ||
+          (previous && (row.year !== previous.year + 1 || row.time <= previous.time))) {
+        throw Error('The run has an invalid annual observation at row ' + (index + 1) + '.');
+      }
+      const growth = previous ? 100 * (row.realGdp / previous.realGdp - 1) : null;
+      const intensity = row.energyDemand / (row.realGdp / 1_000_000);
+      if ((previous && !Number.isFinite(growth)) || !Number.isFinite(intensity)) {
+        throw Error('A derived value is outside the numeric range at row ' + (index + 1) + '.');
+      }
+      const source = packet.source + ' · ' + row.time;
+      run.gdp.push({
+        year: row.year, value: growth, type: 'Saved run · derived',
+        source: previous ? packet.source + ' · ' + previous.time + ' → ' + row.time : source,
+        quality: previous ? '' : 'No prior-year value',
+      });
+      run.energy.push({ year: row.year, value: intensity, type: 'Saved run · derived', source });
+      run.forest.push({ year: row.year, value: row.forest, type: 'Saved run', source });
+    }
+    return run;
+  }
+
+  return { definitions, read, runDefinitions, readRun };
 })();
 
 if (typeof module !== 'undefined') module.exports = GEM_REFERENCE;
