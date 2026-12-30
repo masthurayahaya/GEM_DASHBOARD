@@ -97,6 +97,33 @@ function makeGemAnalysis(dashboard) {
     return names(worse) + ' moved against their preferred directions in the selected comparison.';
   }
 
+  function exportEvidence(source, baseline, rows, year) {
+    return {
+      scenario: source.name, year, comparator: baseline?.name,
+      sources: rows.flatMap(({ indicator, actual, reference }) => [
+        actual?.value != null && actual.source ? {
+          indicator: indicator.name, series: source.name, reference: sourceRef(actual),
+        } : null,
+        baseline && reference?.value != null && reference.source ? {
+          indicator: indicator.name, series: baseline.name, reference: sourceRef(reference),
+        } : null,
+      ].filter(Boolean)),
+      gaps: rows.flatMap(({ indicator, actual, reference, delta }) => {
+        const gaps = [];
+        if (actual?.value == null) gaps.push({
+          indicator: indicator.name, series: source.name,
+          reason: actual?.quality || 'Selected value unavailable', reference: sourceRef(actual),
+        });
+        if (baseline && !delta) gaps.push({
+          indicator: indicator.name, series: baseline.name,
+          reason: reference?.quality || (reference?.value == null ? 'Comparator value unavailable' : 'No matched selected value'),
+          reference: sourceRef(reference),
+        });
+        return gaps;
+      }),
+    };
+  }
+
   function brief(source, baseline, rows, year) {
     const sections = [
       ['Key model findings', rows.filter(row => row.actual?.value != null).map(row => {
@@ -135,7 +162,7 @@ function makeGemAnalysis(dashboard) {
       ...sections.map(([title, lines]) => title + '\n' + lines.map(line => '• ' + line).join('\n'))].join('\n\n');
   }
 
-  return { indicators, series, comparators, sourceNotes, coverage, results, value, difference, sourceRef, crossOutcome, brief };
+  return { indicators, series, comparators, sourceNotes, coverage, results, value, difference, sourceRef, crossOutcome, brief, exportEvidence };
 }
 
 if (typeof module !== 'undefined') module.exports = makeGemAnalysis(require('./policy-dashboard'));
@@ -148,8 +175,11 @@ if (typeof document !== 'undefined') (() => {
   const reportingYear = el('gem-analysis-year');
   const metric = el('gem-analysis-metric');
   const draft = el('gem-analysis-draft');
+  const pdf = el('gem-analysis-export-pdf');
   let available = [];
   let compareOptions = [];
+  let datasetRevision = 0;
+  let generated;
   const checked = new Set(analysis.indicators.filter(item => item.key !== 'additional-employment').map(item => item.key));
   let focusIndicator = '';
 
@@ -158,6 +188,17 @@ if (typeof document !== 'undefined') (() => {
   const selectedYear = () => Number(reportingYear.value);
   const selectedIndicators = () => analysis.indicators.filter(item => checked.has(item.key));
   const stateRows = () => analysis.results(selectedSource(), selectedBaseline(), selectedIndicators(), selectedYear());
+  const scopeKey = () => JSON.stringify([datasetRevision, scenario.value, comparator.value, reportingYear.value,
+    selectedIndicators().map(item => item.key)]);
+
+  function updateExport() {
+    const current = generated?.scope === scopeKey();
+    pdf.disabled = !current || !draft.value.trim();
+    if (generated && !current) el('gem-analysis-brief-status').textContent =
+      'The scope changed. Generate a new brief to export it. Your edits are still in the draft.';
+    else if (current) el('gem-analysis-brief-status').textContent =
+      'Draft generated from the selected evidence. Review and edit before sharing.';
+  }
 
   function showStage(key, trigger) {
     for (const button of document.querySelectorAll('#gem-analysis-tabs button')) {
@@ -277,8 +318,7 @@ if (typeof document !== 'undefined') (() => {
     renderTrend(rows);
     el('gem-analysis-cross-outcomes').textContent = analysis.crossOutcome(rows, baseline);
     el('gem-analysis-generate').disabled = !source || !rows.some(row => row.actual?.value != null);
-    if (draft.value) el('gem-analysis-brief-status').textContent =
-      'The scope changed. Generate a new brief to reflect it. Your edits are still in the draft.';
+    updateExport();
   }
 
   function refreshYears(preferredYear) {
@@ -318,10 +358,21 @@ if (typeof document !== 'undefined') (() => {
   reportingYear.addEventListener('change', render);
   metric.addEventListener('change', () => { focusIndicator = metric.value; renderTrend(stateRows()); });
   el('gem-analysis-generate').addEventListener('click', () => {
-    draft.value = analysis.brief(selectedSource(), selectedBaseline(), stateRows(), selectedYear());
-    el('gem-analysis-brief-status').textContent = 'Draft generated from the selected evidence. Review and edit before sharing.';
+    const source = selectedSource();
+    const baseline = selectedBaseline();
+    const rows = stateRows();
+    const year = selectedYear();
+    draft.value = analysis.brief(source, baseline, rows, year);
+    generated = { scope: scopeKey(), evidence: analysis.exportEvidence(source, baseline, rows, year) };
+    updateExport();
+  });
+  draft.addEventListener('input', updateExport);
+  pdf.addEventListener('click', () => {
+    if (pdf.disabled || generated?.scope !== scopeKey() || !draft.value.trim()) return;
+    printGemBrief(generated.evidence, draft.value);
   });
   window.addEventListener('gem:datasets', event => {
+    datasetRevision++;
     const previous = scenario.value;
     const hadCurrent = available.some(item => item.id === 'current-policy');
     available = dashboard.sources(event.detail.workbook, event.detail.currentPolicy);

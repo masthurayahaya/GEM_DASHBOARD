@@ -125,5 +125,25 @@ nav[aria-label="Toolkit modules"] button[aria-current]{color:var(--policy-navy);
 #gem-analysis-trend-evidence{font-size:.83rem;overflow-wrap:anywhere}
 #gem-analysis-cross-title{margin:0 0 4px}
 #gem-analysis-brief-status{margin:10px 0}
+#gem-brief-print{display:none}
+@page gem-brief{size:A4;margin:16mm 15mm}
+@media print{
+  body.gem-printing{background:white;color:#172c43}
+  body.gem-printing>*:not(#gem-brief-print){display:none!important}
+  body.gem-printing #gem-brief-print{page:gem-brief;display:block;font:10pt/1.42 Arial,sans-serif}
+  #gem-brief-print h1{font:700 26pt/1.12 Arial,sans-serif;color:#142b46;margin:2pt 0 13pt}
+  #gem-brief-print h2{font:700 13pt/1.2 Arial,sans-serif;margin:13pt 0 5pt;color:#142b46;break-after:avoid}
+  #gem-brief-print p{margin:0 0 6pt;white-space:pre-wrap;overflow-wrap:anywhere;orphans:3;widows:3}
+  #gem-brief-print>p:first-child{font-weight:700;color:#12645c;border-bottom:2pt solid #258477;padding-bottom:5pt}
+  #gem-brief-print dl{display:grid;grid-template-columns:1fr 2fr;gap:3pt 12pt;border-block:1pt solid #bacbd7;padding:7pt 0;margin:0 0 11pt;break-inside:avoid}
+  #gem-brief-print dt{font-weight:700}
+  #gem-brief-print dd{margin:0;overflow-wrap:anywhere}
+  #gem-brief-print table{width:100%;border-collapse:collapse;font-size:9pt}
+  #gem-brief-print tr{break-inside:avoid}
+  #gem-brief-print th,#gem-brief-print td{text-align:left;border-bottom:.5pt solid #bacbd7;padding:5pt 6pt;vertical-align:top;overflow-wrap:anywhere}
+  #gem-brief-print th{border-top:1pt solid #748da0}
+  #gem-brief-print tbody td:first-child{width:24%}
+  #gem-brief-print tbody td:nth-child(2){width:26%}
+}
 @media(max-width:720px){.gem-analysis-indicators{grid-template-columns:1fr}#gem-analysis .policy-controls{grid-template-columns:1fr 1fr}}
 @media(max-width:430px){#gem-analysis .policy-controls{grid-template-columns:1fr}}

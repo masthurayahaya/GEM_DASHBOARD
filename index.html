@@ -288,12 +288,13 @@ nav button{line-height:1.25;min-height:48px}
  <section id="gem-analysis-brief-panel" class="panel" aria-labelledby="gem-analysis-brief-title" hidden>
   <h2 id="gem-analysis-brief-title">AI Policy Brief</h2>
   <p class="quiet">Generate an editable draft from the selected results using evidence rules. Review it before sharing.</p>
-  <div class="row"><button type="button" class="primary" id="gem-analysis-generate">Generate policy brief</button><button type="button" data-go="3">Personal or catalogue brief</button></div>
+  <div class="row"><button type="button" class="primary" id="gem-analysis-generate">Generate policy brief</button><button type="button" id="gem-analysis-export-pdf" disabled>Save brief as PDF</button><button type="button" data-go="3">Personal or catalogue brief</button></div>
   <p id="gem-analysis-brief-status" role="status" class="quiet"></p>
   <label for="gem-analysis-draft">Policy brief draft<textarea id="gem-analysis-draft" rows="16"></textarea></label>
  </section>
 </section>
 </main>
+<article id="gem-brief-print" aria-label="GEM policy brief"></article>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
@@ -519,4 +520,4 @@ for(const button of document.querySelectorAll('[data-go]')) button.addEventListe
 });
 openPage(4,false);
 </script><script src="/impact.js" defer></script><script src="/catalogue.js" defer></script>
-<script src="/gem-reference.js" defer></script><script src="/policy-dashboard.js" defer></script><script src="/gem-analysis.js" defer></script><script src="/gem-reference-view.js" defer></script></html>
+<script src="/gem-reference.js" defer></script><script src="/policy-dashboard.js" defer></script><script src="/gem-brief-print.js" defer></script><script src="/gem-analysis.js" defer></script><script src="/gem-reference-view.js" defer></script></html>

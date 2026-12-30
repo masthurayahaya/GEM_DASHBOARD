@@ -61,3 +61,17 @@ test('labels same-workbook comparisons as run versions', () => {
   assert.equal(rows.find(row => row.indicator.key === 'forest').delta.raw, -1);
   assert.match(analysis.crossOutcome(rows, v13), /workbook run versions/);
 });
+
+test('export captures scenario, reporting year, source references and unmatched evidence', () => {
+  const [current] = available;
+  const [bau] = analysis.comparators(current, available);
+  const rows = analysis.results(current, bau, analysis.indicators, 2030);
+  const evidence = analysis.exportEvidence(current, bau, rows, 2030);
+  assert.deepEqual([evidence.scenario, evidence.year, evidence.comparator],
+    ['Current Policy', 2030, 'BAU saved in Current Policy']);
+  assert.deepEqual(evidence.sources.filter(entry => entry.indicator === 'Green employment stock').map(entry => entry.reference),
+    ['fixture.vdf · saved time 2030 · Total green jobs', 'fixture.vdf · saved time 2030 · baseline green jobs']);
+  assert.ok(evidence.gaps.some(entry => entry.indicator === 'Energy Intensity' && entry.series === 'Current Policy'));
+  assert.ok(evidence.gaps.some(entry => entry.indicator === 'GDP Growth' && entry.series === bau.name));
+  assert.equal(evidence.sources.some(entry => entry.indicator === 'Energy Intensity'), false);
+});
