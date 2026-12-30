@@ -87,13 +87,21 @@ const GEM_POLICY_DASHBOARD = (() => {
     });
   }
 
-  return { indicators, sources, years, series, compare, detailFor, comparisonRows };
+  function insightFor(rows) {
+    return {
+      verified: rows.filter(row => row.delta),
+      withoutBaseline: rows.filter(row => !row.delta && row.selected?.value != null),
+      withoutCurrent: rows.filter(row => row.selected?.value == null),
+    };
+  }
+
+  return { indicators, sources, years, series, compare, detailFor, comparisonRows, insightFor };
 })();
 
 if (typeof module !== 'undefined') module.exports = GEM_POLICY_DASHBOARD;
 
 if (typeof document !== 'undefined') (() => {
-  const { indicators, sources, years, compare, detailFor, comparisonRows } = GEM_POLICY_DASHBOARD;
+  const { indicators, sources, years, compare, detailFor, comparisonRows, insightFor } = GEM_POLICY_DASHBOARD;
   const scenario = el('policy-scenario');
   const year = el('policy-year');
   const group = el('policy-groups');
@@ -224,8 +232,7 @@ if (typeof document !== 'undefined') (() => {
     el('policy-detail-table').hidden = !view.points.length;
   }
 
-  function renderComparison(source, selectedYear) {
-    const rows = comparisonRows(source, selectedYear);
+  function renderComparison(rows, selectedYear) {
     el('policy-comparison').hidden = !rows.length;
     if (!rows.length) return;
     el('policy-comparison-year').textContent = selectedYear;
@@ -252,6 +259,44 @@ if (typeof document !== 'undefined') (() => {
     }
   }
 
+  function renderInsight(rows, selectedYear) {
+    el('policy-insight').hidden = !rows.length;
+    if (!rows.length) return;
+    const { verified, withoutBaseline, withoutCurrent } = insightFor(rows);
+    const summary = el('policy-insight-summary');
+    summary.replaceChildren();
+    if (!verified.length) {
+      summary.append(node('p', 'No verified Current Policy–BAU differences for ' + selectedYear + '.'));
+    }
+    for (const row of verified) {
+      const delta = row.delta;
+      const unit = delta.scale.toLowerCase();
+      const direction = delta.raw === 0 ? 'at the same level as saved BAU' :
+        format.format(Math.abs(delta.raw)) + ' ' + unit + (delta.raw > 0 ? ' above' : ' below') + ' saved BAU';
+      const relative = delta.relative === null || delta.raw === 0 ? '' :
+        ' (' + signed.format(delta.relative) + '%)';
+      const line = node('p', '');
+      line.append(node('strong', row.name), document.createTextNode(' in ' + selectedYear + ' is '));
+      const change = node('strong', direction + relative, 'policy-insight-delta');
+      change.dataset.outcome = delta.outcome;
+      line.append(change, document.createTextNode('.'));
+      summary.append(line);
+    }
+    el('policy-insight-limit').textContent = verified.length === 1 ?
+      'Only one measure has a verified pair, so a cross-indicator trade-off cannot be assessed.' : '';
+    const gaps = el('policy-insight-gaps');
+    gaps.replaceChildren();
+    for (const [label, list] of [
+      ['BAU gaps', withoutBaseline],
+      ['Current Policy gaps', withoutCurrent],
+    ]) {
+      if (!list.length) continue;
+      const line = node('p', '');
+      line.append(node('strong', label), document.createTextNode(' · ' + list.map(row => row.name).join(', ') + '.'));
+      gaps.append(line);
+    }
+  }
+
   function render() {
     const source = available.find(item => item.id === scenario.value);
     const selectedYear = Number(year.value);
@@ -273,7 +318,9 @@ if (typeof document !== 'undefined') (() => {
     el('policy-baseline-status').textContent = source?.data.employmentComparison ?
       'Saved BAU available for green employment' : 'No paired baseline for this selection';
     el('policy-header-scope').textContent = source ? source.name + ' · ' + selectedYear : 'No GEM source loaded';
-    renderComparison(source, selectedYear);
+    const comparison = comparisonRows(source, selectedYear);
+    renderComparison(comparison, selectedYear);
+    renderInsight(comparison, selectedYear);
     renderDetail(indicators.find(item => item.key === active), source, selectedYear);
   }
 

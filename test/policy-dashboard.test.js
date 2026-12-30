@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { indicators, sources, years, series, compare, comparisonRows } = require('../policy-dashboard');
+const { indicators, sources, years, series, compare, comparisonRows, insightFor } = require('../policy-dashboard');
 
 test('dashboard exposes the eight approved slots and never borrows values across sources', () => {
   const point = { year: 2021, value: 10 };
@@ -58,4 +58,19 @@ test('compares only the saved Current Policy pair and leaves unverified BAU cell
   assert.equal(comparisonRows(current, 2031).find(row => row.relatedRow).delta, null);
   assert.deepEqual(comparisonRows(workbookRun, 2030), []);
   assert.deepEqual(comparisonRows(reference, 2030), []);
+});
+
+test('summarises only paired values in the selected year and flags missing evidence', () => {
+  const selected = { year: 2030, value: 0, source: {} };
+  const [current, reference] = sources({ reference: { gdp: [{ year: 2030, value: 9 }] }, runs: [] },
+    { id: 'Current Policy', gdp: [{ year: 2030, value: 5 }], employment: [selected],
+      employmentComparison: { current: [{ value: 30 }], baseline: [{ value: 30 }] } });
+  const insight = insightFor(comparisonRows(current, 2030));
+  assert.deepEqual(insight.verified.map(row => [row.name, row.delta.raw]), [['Green employment stock', 0]]);
+  assert.deepEqual(insight.withoutBaseline.map(row => row.name), ['GDP Growth']);
+  assert.ok(insight.withoutCurrent.some(row => row.name === 'Green Jobs Created'));
+  assert.equal(insightFor(comparisonRows(current, 2031)).verified.length, 0);
+  assert.deepEqual(insightFor(comparisonRows(reference, 2030)), {
+    verified: [], withoutBaseline: [], withoutCurrent: [],
+  });
 });

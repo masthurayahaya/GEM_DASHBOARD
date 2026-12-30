@@ -69,6 +69,15 @@ nav[aria-label="Toolkit modules"] button[aria-current]{color:var(--policy-navy);
 .policy-table-unit{display:block;font-size:.73rem;font-weight:400}
 .policy-related-row th{padding-left:22px}
 #policy-comparison-note{margin:0;padding:9px 13px;font-size:.78rem}
+.policy-insight{display:grid;grid-template-columns:minmax(145px,auto) minmax(0,1fr);gap:14px;margin-top:12px;padding:9px;background:#eaf3fa;border:1px solid #d3e4f1;border-radius:11px}
+.policy-insight h2{display:flex;align-items:center;margin:0;padding:8px 13px;background:var(--policy-navy);border-radius:7px;color:#fff;font-size:.95rem}
+.policy-insight-body{min-width:0;align-self:center;padding:3px 7px 3px 0}
+.policy-insight-body p{margin:2px 0;font-size:.82rem}
+#policy-insight-limit,#policy-insight-gaps{color:var(--policy-muted)}
+#policy-insight-gaps p{font-size:.76rem}
+.policy-insight-delta[data-outcome="favourable"]{color:#09644d}
+.policy-insight-delta[data-outcome="unfavourable"]{color:#973c26}
+@media(max-width:600px){.policy-insight{grid-template-columns:minmax(0,1fr);gap:5px}.policy-insight h2{justify-self:start}.policy-insight-body{padding:3px 5px}}
 .policy-detail{margin-top:16px;background:white;border:1px solid var(--policy-line);border-radius:12px;overflow:hidden}
 .policy-detail>h2{background:var(--policy-navy);color:white;margin:0;padding:11px 16px;font-size:1rem}
 .policy-detail-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(245px,1fr);gap:14px;padding:13px 16px}
