@@ -21,31 +21,7 @@ main{max-width:1280px}
 nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:30px}
 nav button{line-height:1.25;min-height:48px}
 [hidden]{display:none!important}
-.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(24px,5vw,64px);border-radius:24px;background:#143e31;color:#eef6ed}
-.hero h1{color:#fff;font-size:clamp(2.3rem,5.2vw,4.75rem);max-width:12ch}
-.hero-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px)}
-.hero-sdgs{display:grid;gap:10px}
-.hero-sdgs a,.hero-sdgs img{display:block;width:clamp(55px,6vw,80px);height:auto}
-.hero-sdgs a:focus-visible{outline:2px solid #d5efa8;outline-offset:4px}
-@media(max-width:650px){.hero-title{grid-template-columns:1fr}.hero-sdgs{grid-auto-flow:column;justify-content:start;margin-bottom:14px}}
-.hero .subtitle{color:#d5efa8;font-size:clamp(1.1rem,2vw,1.4rem);font-weight:600}
-.hero .intro{max-width:52ch;color:#dfece2}
-.hero .primary{background:#d5efa8;border-color:#d5efa8;color:#153e31}
-.hero .primary:hover{background:#e3f6c7}
-.hero .actions{margin-top:24px}
-.hero .actions button:not(.primary){color:#153e31}
-.hero .dataset{background:#214f3f;border:1px solid #57796a;border-radius:16px;padding:24px}
-.hero .dataset h2{color:#fff;margin-top:6px}
-.dataset ul{padding-left:1.15rem;margin:14px 0 0}
-.dataset li+li{margin-top:6px}
 .status{font-size:.79rem;font-weight:700;color:#d5efa8}
-.policy-topics{margin:36px 0 22px}
-.policy-topics>h2{font-family:"DM Serif Display",Georgia,serif;font-size:2rem;font-weight:400}
-.topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.topic-grid button{text-align:left;display:grid;align-content:start;gap:10px;padding:20px;border-radius:15px}
-.topic-grid strong{font-size:1.05rem}
-.topic-grid span{font-weight:400;color:var(--muted)}
-.topic-grid .action{font-weight:700;color:var(--green);font-size:.88rem;margin-top:8px}
 .subnav{margin-bottom:16px}
 .subnav [aria-current]{border-color:var(--green);background:#e7f2e9}
 #bars{display:grid;gap:16px}
@@ -56,9 +32,6 @@ nav button{line-height:1.25;min-height:48px}
 .evidence-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .evidence-records>div{padding:16px;background:#f1f7f2;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
 .evidence-records p:last-child{margin-bottom:0}
-@media(max-width:900px){.topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:18px}}
-@media(max-width:650px){.hero{grid-template-columns:1fr}.hero .actions{align-items:stretch}.hero h1{max-width:none}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button:first-child{grid-column:1/-1}.topic-grid button{padding:15px}}
-@media(max-width:360px){.topic-grid{grid-template-columns:1fr}}
 
 .catalogue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:16px 0}
 .dataset-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#f6faf6;min-width:0;overflow-wrap:anywhere}
@@ -108,6 +81,7 @@ nav button{line-height:1.25;min-height:48px}
 #gem-reference .gem-employment-grid figcaption{font-weight:600}
 @media(max-width:720px){#gem-reference .gem-employment-grid{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/policy-dashboard.css">
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
 <main><nav aria-label="Toolkit modules">
 <button type="button" data-go="4">Overview &amp; Policy Explorer</button>
@@ -119,35 +93,43 @@ nav button{line-height:1.25;min-height:48px}
 </nav>
 <p id="error" role="alert"></p>
 <section id="overview">
- <div class="hero">
-  <div>
-   <div class="hero-title">
-    <h1>Green Economy Policy Support Toolkit</h1>
-    <div class="hero-sdgs" role="group" aria-label="Related Sustainable Development Goals">
-    <a href="https://sdgs.un.org/goals/goal7"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-07.jpg" alt="SDG 7 · Affordable and Clean Energy"></a>
-    <a href="https://sdgs.un.org/goals/goal8"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-08.jpg" alt="SDG 8 · Decent Work and Economic Growth"></a>
-    <a href="https://sdgs.un.org/goals/goal13"><img width="80" height="80" src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-13.jpg" alt="SDG 13 · Climate Action"></a>
-    </div>
+ <div class="policy-heading">
+  <div><h1>Green Economy Policy Dashboard</h1><p>Economic, social and environmental outcomes from Malaysia’s GEM datasets.</p></div>
+  <button type="button" data-go="6">GEM data &amp; sources</button>
+ </div>
+ <div class="policy-controls">
+  <label for="policy-scenario">Scenario or reference series<select id="policy-scenario" disabled><option value="">No dataset loaded</option></select></label>
+  <label for="policy-year">Reporting year<select id="policy-year" disabled><option value="">No years loaded</option></select></label>
+  <div class="policy-scope" aria-live="polite"><strong id="policy-scope-status"></strong><span id="policy-baseline-status"></span></div>
+ </div>
+ <div class="policy-groups" id="policy-groups"></div>
+ <section class="policy-detail" id="policy-detail" aria-labelledby="policy-detail-title">
+  <h2 id="policy-detail-title" tabindex="-1"></h2>
+  <div class="policy-detail-grid">
+   <figure aria-labelledby="policy-detail-title">
+    <div id="policy-detail-chart"></div>
+    <figcaption>
+     <span class="policy-legend" id="policy-selected-legend">Selected series</span>
+     <span class="policy-legend baseline" id="policy-baseline-legend">Saved BAU</span>
+     <span class="policy-legend projection" id="policy-projection-legend">Workbook projection</span>
+    </figcaption>
+   </figure>
+   <div class="policy-detail-meta">
+    <p id="policy-detail-scope"></p>
+    <p id="policy-definition"></p>
+    <p id="policy-detail-unit" class="quiet"></p>
+    <p id="policy-detail-gap"></p>
+    <p id="policy-detail-source" class="quiet"></p>
+    <p id="policy-baseline-source" class="quiet"></p>
    </div>
-   <p class="subtitle">From Model Results to Policy Insights</p>
-   <p class="intro">Compare Malaysia’s modelled green economy scenarios, see how policy options affect key outcomes, and prepare evidence for policy discussions.</p>
-   <div class="row actions"><button type="button" class="primary" data-go="6">Explore GEM results</button><button type="button" data-go="0">Import results</button><button type="button" data-go="0" data-catalogue-link>Browse central datasets</button></div>
   </div>
-  <aside class="dataset" aria-labelledby="available-dataset">
-   <span class="status">GEM datasets</span>
-   <h2 id="available-dataset">Reference data and model runs</h2>
-   <p>Load a Reference mode workbook or a Current Policy run to explore approved indicators and their sources.</p>
-  </aside>
- </div>
- <div class="policy-topics">
-  <h2>What would you like to assess?</h2>
-  <div class="topic-grid">
-   <button type="button" data-go="6" data-gem-indicator="gdp"><strong>Economic growth</strong><span>Track annual real GDP growth.</span><span class="action">Explore GDP →</span></button>
-   <button type="button" data-go="6" data-gem-indicator="forest"><strong>Forest cover</strong><span>Review forest area in hectares.</span><span class="action">Explore forest cover →</span></button>
-   <button type="button" data-go="6" data-gem-indicator="energy"><strong>Energy intensity</strong><span>Review energy demand per million LCU of real GDP.</span><span class="action">Explore energy intensity →</span></button>
-   <button type="button" data-go="6" data-gem-indicator="employment"><strong>Green employment</strong><span>Compare Current Policy and saved BAU green employment.</span><span class="action">Explore employment →</span></button>
-  </div>
- </div>
+  <details id="policy-detail-table"><summary>Annual values and source references</summary>
+   <div class="policy-table-wrap"><table>
+    <thead><tr><th scope="col">Year</th><th scope="col">Selected</th><th scope="col">Saved BAU</th><th scope="col">Difference</th><th scope="col">Data type</th><th scope="col">Source</th></tr></thead>
+    <tbody id="policy-detail-values"></tbody>
+   </table></div>
+  </details>
+ </section>
  <div class="panel" id="current-dataset" hidden><h2>Current session</h2><p id="current-dataset-details"></p><button type="button" data-go="1">Review indicator selection</button></div>
 </section>
 <section id="import" hidden><h1>Data &amp; Framework Management</h1><div class="row subnav" aria-label="Data and framework"><button type="button" data-go="0" aria-current="page">Import results</button><button type="button" data-go="1">Framework mapping</button></div><p class="quiet">Load a worked example, upload an Excel, CSV or TSV file, or enter rows below.</p>
@@ -443,4 +425,4 @@ for(const button of document.querySelectorAll('[data-go]')) button.addEventListe
 });
 openPage(4,false);
 </script><script src="/impact.js" defer></script><script src="/catalogue.js" defer></script>
-<script src="/gem-reference.js" defer></script><script src="/gem-reference-view.js" defer></script></html>
+<script src="/gem-reference.js" defer></script><script src="/policy-dashboard.js" defer></script><script src="/gem-reference-view.js" defer></script></html>

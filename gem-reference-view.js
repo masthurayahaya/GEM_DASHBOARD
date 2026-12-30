@@ -176,6 +176,7 @@
       if (!file) {
         update(undefined);
         syncView();
+        window.dispatchEvent(new CustomEvent('gem:datasets', { detail: { workbook, currentPolicy } }));
         return;
       }
       if (!file.name.toLowerCase().endsWith(extension) || file.size > 2_000_000) {
@@ -188,6 +189,7 @@
         if (version !== uploadId) return;
         update(loaded);
         show(loaded);
+        window.dispatchEvent(new CustomEvent('gem:datasets', { detail: { workbook, currentPolicy } }));
         status.textContent = 'Loaded ' + file.name + '.' +
           (loaded.observations ? ' ' + loaded.observations.length + ' observations, ' + loaded.issues.length + ' with a data gap or cell error.' : '');
       } catch (error) {
