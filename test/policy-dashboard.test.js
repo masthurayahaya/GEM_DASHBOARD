@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { indicators, sources, years, series, compare } = require('../policy-dashboard');
+const { indicators, sources, years, series, compare, comparisonRows } = require('../policy-dashboard');
 
 test('dashboard exposes the eight approved slots and never borrows values across sources', () => {
   const point = { year: 2021, value: 10 };
@@ -39,4 +39,23 @@ test('uses percentage points for rates and never divides by an unavailable or ze
   const energy = indicators.find(item => item.key === 'energy');
   assert.equal(compare(energy, energy.unit, { value: 1 }, { value: 2 }).outcome, 'favourable');
   assert.equal(compare(energy, energy.unit, { value: 1 }, { value: 0 }).relative, null);
+});
+
+test('compares only the saved Current Policy pair and leaves unverified BAU cells empty', () => {
+  const point = { year: 2030, value: 7, source: {} };
+  const [current, workbookRun, reference] = sources({
+    reference: { gdp: [{ year: 2030, value: 9 }] },
+    runs: [{ id: 'Workbook BAU', forest: [{ year: 2030, value: 25 }] }],
+  }, { id: 'Current Policy', gdp: [{ year: 2030, value: 5 }], employment: [point], employmentComparison: {
+    current: [{ year: 2030, value: 37 }], baseline: [{ year: 2030, value: 30 }],
+  } });
+  const rows = comparisonRows(current, 2030);
+  assert.equal(rows.filter(row => !row.relatedRow).length, 8);
+  assert.equal(rows.find(row => row.name === 'GDP Growth').baselinePoint, undefined);
+  assert.equal(rows.find(row => row.name === 'Green Jobs Created').selected, undefined);
+  const jobs = rows.find(row => row.relatedRow);
+  assert.deepEqual([jobs.selected.value, jobs.baselinePoint.value, jobs.delta.raw], [37, 30, 7]);
+  assert.equal(comparisonRows(current, 2031).find(row => row.relatedRow).delta, null);
+  assert.deepEqual(comparisonRows(workbookRun, 2030), []);
+  assert.deepEqual(comparisonRows(reference, 2030), []);
 });

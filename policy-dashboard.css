@@ -45,6 +45,30 @@ nav[aria-label="Toolkit modules"] button[aria-current]{color:var(--policy-navy);
 .policy-series.baseline{stroke:var(--policy-bau);fill:var(--policy-bau)}
 .policy-series.projection{stroke-dasharray:4 3}
 .policy-gridline{stroke:#e1e8ee;stroke-width:1}
+.policy-comparison{margin-top:16px;background:#fff;border:1px solid var(--policy-line);border-radius:12px;overflow:hidden}
+.policy-comparison-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 15px}
+.policy-comparison-heading h2{margin:0;color:var(--policy-navy);font-size:1rem}
+.policy-comparison-heading span{font-size:.8rem;font-weight:700;color:var(--policy-muted)}
+.policy-comparison-wrap{overflow-x:auto}
+.policy-comparison-wrap:focus-visible{outline:2px solid #0b7b6d;outline-offset:-2px}
+.policy-comparison table{width:100%;min-width:570px;border-collapse:collapse;font-size:.83rem}
+.policy-comparison th,.policy-comparison td{padding:6px 13px;vertical-align:middle;border-bottom:1px solid var(--policy-line)}
+.policy-comparison thead th{color:white;background:var(--policy-navy);text-align:right}
+.policy-comparison thead th:nth-child(2){background:#186961}
+.policy-comparison thead th:nth-child(3){background:#574376}
+.policy-comparison thead th:first-child,.policy-comparison tbody th{text-align:left}
+.policy-comparison tbody tr:first-child th{background:#d9eeed;color:#12645c;font-weight:700}
+#policy-comparison-social tr:first-child th{background:#ece5f7;color:#57407d}
+#policy-comparison-environmental tr:first-child th{background:#e1f0e5;color:#285840}
+.policy-comparison td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.policy-comparison td:nth-child(2){background:#edf7f4}
+.policy-comparison td:nth-child(3){background:#f4effa}
+.policy-comparison td[data-outcome="favourable"]{color:#09644d;font-weight:700}
+.policy-comparison td[data-outcome="unfavourable"]{color:#973c26;font-weight:700}
+.policy-table-gap,.policy-table-unit,#policy-comparison-note{color:var(--policy-muted)}
+.policy-table-unit{display:block;font-size:.73rem;font-weight:400}
+.policy-related-row th{padding-left:22px}
+#policy-comparison-note{margin:0;padding:9px 13px;font-size:.78rem}
 .policy-detail{margin-top:16px;background:white;border:1px solid var(--policy-line);border-radius:12px;overflow:hidden}
 .policy-detail>h2{background:var(--policy-navy);color:white;margin:0;padding:11px 16px;font-size:1rem}
 .policy-detail-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(245px,1fr);gap:14px;padding:13px 16px}

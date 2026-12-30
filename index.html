@@ -103,6 +103,21 @@ nav button{line-height:1.25;min-height:48px}
   <div class="policy-scope" aria-live="polite"><strong id="policy-scope-status"></strong><span id="policy-baseline-status"></span></div>
  </div>
  <div class="policy-groups" id="policy-groups"></div>
+ <section class="policy-comparison" id="policy-comparison" aria-labelledby="policy-comparison-title" hidden>
+  <div class="policy-comparison-heading">
+   <h2 id="policy-comparison-title">Current Policy and saved BAU</h2>
+   <span id="policy-comparison-year"></span>
+  </div>
+  <div class="policy-comparison-wrap" tabindex="0" role="region" aria-label="Current Policy and saved BAU indicator table">
+   <table aria-labelledby="policy-comparison-title" aria-describedby="policy-comparison-note">
+    <thead><tr><th scope="col">Indicator</th><th scope="col">Current Policy</th><th scope="col">Saved BAU</th><th scope="col">Difference</th></tr></thead>
+    <tbody id="policy-comparison-economic"><tr><th scope="rowgroup" colspan="4">Economic</th></tr></tbody>
+    <tbody id="policy-comparison-social"><tr><th scope="rowgroup" colspan="4">Social</th></tr></tbody>
+    <tbody id="policy-comparison-environmental"><tr><th scope="rowgroup" colspan="4">Environmental</th></tr></tbody>
+   </table>
+  </div>
+  <p id="policy-comparison-note">A dash means no verified value or comparison for the selected year. BAU values come from the saved baseline in the Current Policy run.</p>
+ </section>
  <section class="policy-detail" id="policy-detail" aria-labelledby="policy-detail-title">
   <h2 id="policy-detail-title" tabindex="-1"></h2>
   <div class="policy-detail-grid">

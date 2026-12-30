@@ -65,13 +65,35 @@ const GEM_POLICY_DASHBOARD = (() => {
     return { raw, scale, relative, outcome };
   }
 
-  return { indicators, sources, years, series, compare };
+  function detailFor(indicator, source, selectedYear) {
+    const data = series(source, indicator);
+    const unit = data.unit || indicator.unit;
+    const selected = data.points.find(point => point.year === selectedYear);
+    const baselinePoint = data.baseline.find(point => point.year === selectedYear);
+    const delta = compare(indicator, unit, selected, baselinePoint, data.reportedDifference?.find(point => point.year === selectedYear));
+    return { ...data, unit, selected, baselinePoint, delta };
+  }
+
+  function comparisonRows(source, year) {
+    if (source?.id !== 'current-policy') return [];
+    return indicators.flatMap(indicator => {
+      const view = detailFor(indicator, source, year);
+      const label = { name: indicator.name, dimension: indicator.dimension, unit: indicator.unit };
+      if (!view.related) return [{ ...label, ...view }];
+      const gap = { ...label, gap: indicator.gap };
+      return source.data.employmentComparison ? [gap, {
+        ...view, name: view.related, dimension: indicator.dimension, relatedRow: true,
+      }] : [gap];
+    });
+  }
+
+  return { indicators, sources, years, series, compare, detailFor, comparisonRows };
 })();
 
 if (typeof module !== 'undefined') module.exports = GEM_POLICY_DASHBOARD;
 
 if (typeof document !== 'undefined') (() => {
-  const { indicators, sources, years, series, compare } = GEM_POLICY_DASHBOARD;
+  const { indicators, sources, years, compare, detailFor, comparisonRows } = GEM_POLICY_DASHBOARD;
   const scenario = el('policy-scenario');
   const year = el('policy-year');
   const group = el('policy-groups');
@@ -132,15 +154,6 @@ if (typeof document !== 'undefined') (() => {
       }
     }
     return svg;
-  }
-
-  function detailFor(indicator, source, selectedYear) {
-    const data = series(source, indicator);
-    const unit = data.unit || indicator.unit;
-    const selected = data.points.find(point => point.year === selectedYear);
-    const baseline = data.baseline.find(point => point.year === selectedYear);
-    const delta = compare(indicator, unit, selected, baseline, data.reportedDifference?.find(point => point.year === selectedYear));
-    return { ...data, unit, selected, baselinePoint: baseline, delta };
   }
 
   function number(point) { return point?.value == null ? '—' : format.format(point.value); }
@@ -211,6 +224,34 @@ if (typeof document !== 'undefined') (() => {
     el('policy-detail-table').hidden = !view.points.length;
   }
 
+  function renderComparison(source, selectedYear) {
+    const rows = comparisonRows(source, selectedYear);
+    el('policy-comparison').hidden = !rows.length;
+    if (!rows.length) return;
+    el('policy-comparison-year').textContent = selectedYear;
+    for (const dimension of ['Economic', 'Social', 'Environmental']) {
+      const section = el('policy-comparison-' + dimension.toLowerCase());
+      const bands = rows.filter(row => row.dimension === dimension).map(row => {
+        const line = document.createElement('tr');
+        if (row.relatedRow) line.className = 'policy-related-row';
+        const title = node('th', row.name);
+        title.scope = 'row';
+        title.append(node('span', row.unit + (row.relatedRow ? ' · related measure' : ''), 'policy-table-unit'));
+        if (row.gap) title.append(node('span', row.gap, 'policy-table-unit'));
+        const current = node('td', number(row.selected));
+        const bau = node('td', number(row.baselinePoint));
+        const difference = node('td', row.delta ? differenceText(row.delta) : '—');
+        if (!row.selected || row.selected.value === null) current.className = 'policy-table-gap';
+        if (!row.baselinePoint || row.baselinePoint.value === null) bau.className = 'policy-table-gap';
+        if (row.delta) difference.dataset.outcome = row.delta.outcome;
+        else difference.className = 'policy-table-gap';
+        line.append(title, current, bau, difference);
+        return line;
+      });
+      section.replaceChildren(section.rows[0], ...bands);
+    }
+  }
+
   function render() {
     const source = available.find(item => item.id === scenario.value);
     const selectedYear = Number(year.value);
@@ -232,6 +273,7 @@ if (typeof document !== 'undefined') (() => {
     el('policy-baseline-status').textContent = source?.data.employmentComparison ?
       'Saved BAU available for green employment' : 'No paired baseline for this selection';
     el('policy-header-scope').textContent = source ? source.name + ' · ' + selectedYear : 'No GEM source loaded';
+    renderComparison(source, selectedYear);
     renderDetail(indicators.find(item => item.key === active), source, selectedYear);
   }
 
