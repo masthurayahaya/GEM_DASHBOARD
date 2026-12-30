@@ -82,7 +82,7 @@ nav button{line-height:1.25;min-height:48px}
 @media(max-width:720px){#gem-reference .gem-employment-grid{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/policy-dashboard.css">
-<header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span></header>
+<header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span><span id="policy-header-scope" hidden>No GEM source loaded</span></header>
 <main><nav aria-label="Toolkit modules">
 <button type="button" data-go="4">Overview &amp; Policy Explorer</button>
 <button type="button" data-go="2">Impact Assessment</button>
@@ -220,6 +220,8 @@ function node(tag, text, className) {
 function error(message='') { el('error').textContent=message; }
 function openPage(index, focus=true) {
  error();
+ el('dataset-label').hidden=index===4;
+ el('policy-header-scope').hidden=index!==4;
  for(const [i,id] of pages.entries()) el(id).hidden=i!==index;
  for(const button of document.querySelectorAll('nav [data-go]')) {
   if(Number(button.dataset.go)===(index===1?0:index)) button.setAttribute('aria-current','page');

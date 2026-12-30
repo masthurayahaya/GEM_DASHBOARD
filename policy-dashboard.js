@@ -231,6 +231,7 @@ if (typeof document !== 'undefined') (() => {
         'Saved model results · years are reporting years';
     el('policy-baseline-status').textContent = source?.data.employmentComparison ?
       'Saved BAU available for green employment' : 'No paired baseline for this selection';
+    el('policy-header-scope').textContent = source ? source.name + ' · ' + selectedYear : 'No GEM source loaded';
     renderDetail(indicators.find(item => item.key === active), source, selectedYear);
   }
 
