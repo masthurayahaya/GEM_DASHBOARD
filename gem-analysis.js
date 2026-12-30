@@ -180,6 +180,7 @@ if (typeof document !== 'undefined') (() => {
   let compareOptions = [];
   let datasetRevision = 0;
   let generated;
+  let exporting = false;
   const checked = new Set(analysis.indicators.filter(item => item.key !== 'additional-employment').map(item => item.key));
   let focusIndicator = '';
 
@@ -193,7 +194,7 @@ if (typeof document !== 'undefined') (() => {
 
   function updateExport() {
     const current = generated?.scope === scopeKey();
-    pdf.disabled = !current || !draft.value.trim();
+    pdf.disabled = exporting || !current || !draft.value.trim();
     if (generated && !current) el('gem-analysis-brief-status').textContent =
       'The scope changed. Generate a new brief to export it. Your edits are still in the draft.';
     else if (current) el('gem-analysis-brief-status').textContent =
@@ -367,9 +368,35 @@ if (typeof document !== 'undefined') (() => {
     updateExport();
   });
   draft.addEventListener('input', updateExport);
-  pdf.addEventListener('click', () => {
+  pdf.addEventListener('click', async () => {
     if (pdf.disabled || generated?.scope !== scopeKey() || !draft.value.trim()) return;
-    printGemBrief(generated.evidence, draft.value);
+    const { evidence, scope } = generated;
+    const text = draft.value;
+    const status = el('gem-analysis-brief-status');
+    if (needsBriefPrint(evidence, text)) {
+      status.textContent = 'This draft uses a wider character set. Choose Save as PDF in the browser print dialog.';
+      printGemBrief(evidence, text);
+      return;
+    }
+    exporting = true;
+    updateExport();
+    status.textContent = 'Preparing PDF…';
+    let message;
+    try {
+      const Pdf = await loadGemPdf();
+      if (scope === scopeKey() && draft.value === text) {
+        const document = buildGemBriefPdf(Pdf, evidence, text);
+        const name = evidence.scenario.replace(/[^a-z0-9-]+/gi, '-').replace(/^-|-$/g, '');
+        document.save('GEM-Policy-Brief-' + name + '-' + evidence.year + '.pdf');
+        message = 'PDF exported from the selected brief.';
+      }
+    } catch (error) {
+      message = error.message || 'The PDF could not be generated.';
+    } finally {
+      exporting = false;
+      updateExport();
+      if (message && scope === scopeKey() && draft.value === text) status.textContent = message;
+    }
   });
   window.addEventListener('gem:datasets', event => {
     datasetRevision++;

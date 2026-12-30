@@ -18,10 +18,11 @@ Current Policy can be compared with its saved BAU for green employment.
 Named forest runs from the same workbook can be compared as run versions.
 The reference workbook series has its own view. The brief uses rules over
 the selected observations and carries their source references into the draft.
-The brief’s **Save brief as PDF** button opens the browser print dialog with
-an A4 layout. Select **Save as PDF** as the destination. The export preserves
+**Save brief as PDF** downloads a paginated A4 document. The export preserves
 the edited text and appends the source references and gaps from the generated
 scope. Changing that scope requires generating the brief again before export.
+If the draft uses characters outside the PDF font’s supported range, the
+browser print dialog provides a Unicode-capable Save as PDF option.
 
 ### Excel input and traceability
 

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const dashboard = require('../policy-dashboard');
 const analysis = require('../gem-analysis');
+const { needsBriefPrint } = require('../gem-brief-print');
 
 const point = (year, value, name) => ({
   year, value, type: 'Saved run',
@@ -74,4 +75,6 @@ test('export captures scenario, reporting year, source references and unmatched 
   assert.ok(evidence.gaps.some(entry => entry.indicator === 'Energy Intensity' && entry.series === 'Current Policy'));
   assert.ok(evidence.gaps.some(entry => entry.indicator === 'GDP Growth' && entry.series === bau.name));
   assert.equal(evidence.sources.some(entry => entry.indicator === 'Energy Intensity'), false);
+  assert.equal(needsBriefPrint(evidence, 'GDP growth — annual. See 2029 → 2030.'), false);
+  assert.equal(needsBriefPrint(evidence, 'Review note 中文'), true);
 });

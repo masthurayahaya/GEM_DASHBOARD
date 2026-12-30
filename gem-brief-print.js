@@ -1,10 +1,11 @@
 'use strict';
 
+const gemBriefSectionTitles = new Set([
+  'Key model findings', 'Economic implications', 'Social implications', 'Environmental implications',
+  'Potential trade-offs and synergies', 'Policy considerations', 'Limitations and assumptions',
+]);
+
 function renderGemBriefPrint(container, evidence, draft) {
-  const sectionTitles = new Set([
-    'Key model findings', 'Economic implications', 'Social implications', 'Environmental implications',
-    'Potential trade-offs and synergies', 'Policy considerations', 'Limitations and assumptions',
-  ]);
   function element(tag, text) {
     const item = document.createElement(tag);
     if (text !== undefined) item.textContent = text;
@@ -48,7 +49,7 @@ function renderGemBriefPrint(container, evidence, draft) {
   if (blocks[0] === context) blocks.shift();
   for (const block of blocks) {
     const [first, ...lines] = block.split(/\r?\n/);
-    if (sectionTitles.has(first)) {
+    if (gemBriefSectionTitles.has(first)) {
       narrative.append(element('h2', first));
       if (lines.length) narrative.append(element('p', lines.join('\n')));
     } else {
@@ -90,3 +91,104 @@ function printGemBrief(evidence, draft) {
     throw error;
   }
 }
+
+function briefPdfText(text) {
+  return String(text).replaceAll('→', ' to ').replace(/[–—−]/g, '-')
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[…]/g, '...')
+    .replace(/[•]/g, '-').replace(/[·]/g, '|').replace(/[\u00a0\u202f]/g, ' ');
+}
+
+function needsBriefPrint(evidence, draft) {
+  return /[^\x09\x0a\x0d\x20-\x7e]/.test(briefPdfText(draft) + briefPdfText(JSON.stringify(evidence)));
+}
+
+function buildGemBriefPdf(Pdf, evidence, draft) {
+  const doc = new Pdf({ unit: 'mm', format: 'a4', putOnlyUsedFonts: true });
+  const margin = 16;
+  const width = 178;
+  const bottom = 278;
+  let y = 19;
+  doc.setProperties({ title: briefPdfText('GEM Policy Brief - ' + evidence.scenario + ' - ' + evidence.year),
+    author: 'Green Economy Policy Support Toolkit' });
+
+  function reserve(space) {
+    if (y + space <= bottom) return;
+    doc.addPage();
+    y = 19;
+  }
+
+  function write(text, { size = 10.5, bold = false, step = 5, colour = '#172c43', after = 2 } = {}) {
+    doc.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(size).setTextColor(colour);
+    const lines = doc.splitTextToSize(briefPdfText(text), width);
+    for (const line of lines) {
+      reserve(step);
+      doc.text(line, margin, y);
+      y += step;
+    }
+    y += after;
+  }
+
+  function heading(text) {
+    reserve(15);
+    y += 2;
+    write(text, { size: 13, bold: true, step: 6, after: 1 });
+  }
+
+  write('Green Economy Policy Support Toolkit', { bold: true, colour: '#12645c', after: 4 });
+  write('GEM Policy Brief', { size: 25, bold: true, step: 10, after: 3 });
+  write('Selected scenario or series: ' + evidence.scenario);
+  write('Reporting year: ' + evidence.year);
+  write('Comparator: ' + (evidence.comparator || 'No comparator selected'), { after: 4 });
+
+  const context = evidence.scenario + ' · ' + evidence.year +
+    (evidence.comparator ? ' · Comparator: ' + evidence.comparator : '');
+  const paragraphs = draft.trim().split(/\r?\n[ \t]*\r?\n+/);
+  if (paragraphs[0] === context) paragraphs.shift();
+  for (const paragraph of paragraphs) {
+    const [first, ...lines] = paragraph.split(/\r?\n/);
+    if (gemBriefSectionTitles.has(first)) {
+      heading(first);
+      if (lines.length) write(lines.join('\n'));
+    } else {
+      write(paragraph);
+    }
+  }
+
+  heading('Source references');
+  if (!evidence.sources.length) write('No selected source records are available.');
+  for (const item of evidence.sources) {
+    reserve(13);
+    write(item.indicator + ' - ' + item.series, { bold: true, after: 0 });
+    write(item.reference, { size: 9.5, colour: '#4d6072', step: 4.6 });
+  }
+  heading('Data gaps');
+  if (!evidence.gaps.length) write('No missing values in the selected scope.');
+  for (const item of evidence.gaps) {
+    reserve(13);
+    write(item.indicator + ' - ' + item.series, { bold: true, after: 0 });
+    write([item.reason, item.reference].filter(Boolean).join(' | '), { size: 9.5, colour: '#4d6072', step: 4.6 });
+  }
+  const pages = doc.getNumberOfPages();
+  for (let number = 1; number <= pages; number++) {
+    doc.setPage(number).setFont('helvetica', 'normal').setFontSize(9).setTextColor('#4d6072');
+    doc.text(number + ' / ' + pages, 194, 287, { align: 'right' });
+  }
+  return doc;
+}
+
+let gemPdfLibrary;
+function loadGemPdf() {
+  if (!gemPdfLibrary) gemPdfLibrary = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/vendor/jspdf.umd.min.js';
+    script.onload = () => window.jspdf?.jsPDF ? resolve(window.jspdf.jsPDF) : reject(Error('PDF generator unavailable.'));
+    script.onerror = () => reject(Error('PDF generator unavailable.'));
+    document.head.append(script);
+  }).catch(error => {
+    gemPdfLibrary = undefined;
+    throw error;
+  });
+  return gemPdfLibrary;
+}
+
+if (typeof module !== 'undefined') module.exports = { buildGemBriefPdf, needsBriefPrint };
