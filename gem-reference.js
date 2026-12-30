@@ -76,9 +76,14 @@ const GEM_REFERENCE = (() => {
   }
 
   const runDefinitions = {
-    gdp: { unit: '%', note: 'Year-on-year change in saved total real GDP using the same annual sample in consecutive years.' },
-    energy: { unit: 'TJ per million LCU', note: 'Saved total normalized energy demand divided by real GDP in millions of local currency units.' },
-    forest: { unit: 'ha', note: 'Saved forest area from the GEM run.' },
+    gdp: { name: definitions.gdp.name, unit: '%', note: 'Year-on-year change in saved total real GDP using the same annual sample in consecutive years.' },
+    energy: { name: definitions.energy.name, unit: 'TJ per million LCU', note: 'Saved total normalized energy demand divided by real GDP in millions of local currency units.' },
+    forest: { name: definitions.forest.name, unit: 'ha', note: 'Saved forest area from the GEM run.' },
+    employment: {
+      name: 'Additional Green Employment vs BAU',
+      unit: 'Persons',
+      note: 'Saved “additional green jobs” series: the model’s green employment minus its BAU green employment at the same time. Negative values are below BAU. The separate BAU run was not independently verified.',
+    },
   };
 
   function readRun(packet) {
@@ -93,10 +98,13 @@ const GEM_REFERENCE = (() => {
       id: packet.run, source: packet.source, sourceSha256: packet.sourceSha256,
       model: packet.model, annualSampling: packet.annualSampling, gdp: [], energy: [], forest: [],
     };
+    const hasEmployment = packet.rows.some(row => row && Object.hasOwn(row, 'additionalGreenEmployment'));
+    if (hasEmployment) run.employment = [];
     for (const [index, row] of packet.rows.entries()) {
       const previous = packet.rows[index - 1];
       if (!row || !Number.isInteger(row.year) || row.year < 1900 || row.year > 2200 ||
           ![row.time, row.realGdp, row.energyDemand, row.forest].every(Number.isFinite) ||
+          (hasEmployment && !Number.isFinite(row.additionalGreenEmployment)) ||
           Math.abs(row.time - row.year) >= 1 / 12 ||
           row.realGdp <= 0 || row.energyDemand < 0 || row.forest < 0 ||
           (previous && (row.year !== previous.year + 1 || row.time <= previous.time))) {
@@ -115,6 +123,9 @@ const GEM_REFERENCE = (() => {
       });
       run.energy.push({ year: row.year, value: intensity, type: 'Saved run · derived', source });
       run.forest.push({ year: row.year, value: row.forest, type: 'Saved run', source });
+      if (hasEmployment) {
+        run.employment.push({ year: row.year, value: row.additionalGreenEmployment, type: 'Saved run · difference versus BAU', source });
+      }
     }
     return run;
   }

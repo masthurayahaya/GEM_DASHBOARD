@@ -73,6 +73,20 @@ test('keeps Current Policy in a saved run and derives annual GDP growth and ener
   assert.deepEqual(run.forest.map(point => point.value), [24, 23]);
   assert.equal(runDefinitions.energy.unit, 'TJ per million LCU');
   assert.equal(runDefinitions.forest.unit, 'ha');
+  assert.equal(run.employment, undefined);
+});
+
+test('adds saved green employment only when supplied and preserves negative values', () => {
+  const uploaded = packet();
+  uploaded.rows[0].additionalGreenEmployment = -41.5;
+  uploaded.rows[1].additionalGreenEmployment = 13;
+  const run = readRun(uploaded);
+  assert.deepEqual(run.employment.map(point => point.value), [-41.5, 13]);
+  assert.equal(run.employment[0].type, 'Saved run · difference versus BAU');
+  assert.equal(runDefinitions.employment.unit, 'Persons');
+  assert.equal(read(workbook()).reference.employment, undefined);
+  delete uploaded.rows[1].additionalGreenEmployment;
+  assert.throws(() => readRun(uploaded), /invalid annual observation/);
 });
 
 test('rejects gaps, incorrect timestamps, and invalid GDP denominators', () => {

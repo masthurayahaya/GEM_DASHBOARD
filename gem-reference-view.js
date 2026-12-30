@@ -16,7 +16,7 @@
 
   const runs = () => [...(workbook?.runs || []), ...(currentPolicy ? [currentPolicy] : [])];
 
-  function drawChart(points) {
+  function drawChart(points, showBauLine) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 720 235');
     svg.setAttribute('aria-hidden', 'true');
@@ -27,8 +27,8 @@
       svg.append(element);
     }
     const values = points.flatMap(point => point.value === null ? [] : [point.value]);
-    const low = Math.min(...values);
-    const high = Math.max(...values);
+    const low = showBauLine ? Math.min(0, ...values) : Math.min(...values);
+    const high = showBauLine ? Math.max(0, ...values) : Math.max(...values);
     const padding = (high - low || Math.abs(high) || 1) * 0.07;
     const lower = low - padding;
     const upper = high + padding;
@@ -42,6 +42,9 @@
     }
     for (const year of [first, Math.round((first + last) / 2), last]) {
       add('text', { x: x(year), y: 222, 'text-anchor': 'middle' }, year);
+    }
+    if (showBauLine) {
+      add('line', { x1: 92, x2: 696, y1: y(0), y2: y(0), stroke: '#685477', 'stroke-dasharray': '4 3' });
     }
     let previous;
     for (const point of points) {
@@ -73,9 +76,11 @@
     const runNote = selectedRun?.model
       ? ' Model: ' + selectedRun.model + '. ' + selectedRun.annualSampling
       : selectedRun ? ' Run coverage includes the reference period. The projection cutoff has not been confirmed.' : '';
-    el('gem-title').textContent = definitions[key].name + (selectedRun ? ' · ' + selectedRun.id : '');
+    el('gem-title').textContent = definition.name + (selectedRun ? ' · ' + selectedRun.id : '');
     el('gem-note').textContent = definition.note + runNote;
-    el('gem-caption').textContent = definition.unit + (!showingRun && key === 'gdp' ? ' · dashed line: workbook projection' : '');
+    el('gem-caption').textContent = definition.unit +
+      (!showingRun && key === 'gdp' ? ' · dashed line: workbook projection' : '') +
+      (key === 'employment' ? ' · dashed line: no difference from BAU' : '');
     el('gem-rows').replaceChildren(...points.map(point => {
       const value = point.quality || format.format(point.value);
       const row = document.createElement('tr');
@@ -84,7 +89,7 @@
       row.append(year, node('td', value), node('td', point.type), node('td', point.source || point.sheet + '!' + point.cell));
       return row;
     }));
-    drawChart(points);
+    drawChart(points, key === 'employment');
     results.hidden = false;
   }
 
@@ -93,8 +98,9 @@
     el('gem-run-control').hidden = !showingRun;
     const previousChoice = showingRun ? indicator.value : referenceChoice;
     const selected = showingRun ? runs().find(item => item.id === run.value) : workbook.reference;
-    const keys = Object.keys(definitions).filter(key => Object.hasOwn(selected, key));
-    options(indicator, keys.map(key => [key, definitions[key].name]));
+    const labels = selected.model ? runDefinitions : definitions;
+    const keys = Object.keys(labels).filter(key => Object.hasOwn(selected, key));
+    options(indicator, keys.map(key => [key, labels[key].name]));
     indicator.value = keys.includes(previousChoice) ? previousChoice : keys[0];
     render();
   }
