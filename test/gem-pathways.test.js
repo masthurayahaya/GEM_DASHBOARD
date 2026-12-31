@@ -5,12 +5,13 @@ const model = require('../gem-pathways');
 const point = (year,value) => ({year,value,source:{file:'fixture'}});
 const current = {id:'Current model run',gdp:[point(2030,5),point(2031,4)],energy:[point(2030,2)],employment:[point(2030,-8)],employmentComparison:{current:[point(2030,72)],baseline:[point(2030,80)]}};
 const workbook = {reference:{gdp:[point(2030,9)]},runs:[{id:'Run A',forest:[point(2030,20)]},{id:'Run B',forest:[point(2030,25)]}]};
-test('all eight slots plus explicitly separated employment stock; no cross-source borrowing',()=>{
+test('all eight slots plus explicitly separated employment stock and difference; no cross-source borrowing',()=>{
  const sources = model.sources(workbook,current);
  const rows = model.snapshot(sources,2030);
- assert.equal(rows.length,9);
+ assert.equal(rows.length,10);
  assert.ok(rows.find(r=>r.indicator.key==='jobs').cells.every(c=>c.point===undefined));
  assert.deepEqual(rows.find(r=>r.indicator.key==='green-employment').cells.map(c=>c.point?.value),[72,undefined,undefined,undefined,80]);
+ assert.deepEqual(rows.find(r=>r.indicator.key==='additional-employment').cells.map(c=>c.point?.value),[-8,undefined,undefined,undefined,undefined]);
  assert.deepEqual(rows.find(r=>r.indicator.key==='gdp').cells.map(c=>c.point?.value),[5,undefined,undefined,9,undefined]);
  assert.deepEqual(model.years(sources),[2030,2031]);
 });

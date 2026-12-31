@@ -12,9 +12,15 @@
   const { definitions, read, runDefinitions, readRun } = GEM_REFERENCE;
   let workbook;
   let currentPolicy;
+  let additionalRuns = [];
+  let defaultLoading = false;
+  let defaultLoaded = false;
+  const localKey = 'gem-saved-run-packets-v1';
+  let savedPackets = [];
   let referenceChoice = 'gdp';
 
-  const runs = () => [...(workbook?.runs || []), ...(currentPolicy ? [currentPolicy] : [])];
+  const runs = () => [...(workbook?.runs || []), ...(currentPolicy ? [currentPolicy] : []), ...additionalRuns];
+  const publish = () => window.dispatchEvent(new CustomEvent('gem:datasets', { detail: { workbook, currentPolicy, additionalRuns } }));
 
   function sourceLabel(source) {
     const coordinate = source.worksheet ? source.worksheet + '!' + source.cell :
@@ -174,9 +180,9 @@
       status.textContent = '';
       const file = input.files[0];
       if (!file) {
-        update(undefined);
+        if (input !== runInput) update(undefined);
         syncView();
-        window.dispatchEvent(new CustomEvent('gem:datasets', { detail: { workbook, currentPolicy } }));
+        publish();
         return;
       }
       if (!file.name.toLowerCase().endsWith(extension) || file.size > 2_000_000) {
@@ -189,7 +195,7 @@
         if (version !== uploadId) return;
         update(loaded);
         show(loaded);
-        window.dispatchEvent(new CustomEvent('gem:datasets', { detail: { workbook, currentPolicy } }));
+        publish();
         status.textContent = 'Loaded ' + file.name + '.' +
           (loaded.observations ? ' ' + loaded.observations.length + ' observations, ' + loaded.issues.length + ' with a data gap or cell error.' : '');
       } catch (error) {
@@ -203,10 +209,86 @@
     return read(xlsx.read(bytes, { type: 'array', sheets: ['data', 'growth of biomass'] }), file.name);
   }, loaded => { workbook = loaded; }, () => syncView('reference'));
 
-  watchFile(runInput, el('gem-run-status'), '.json', 'Current Policy run file', async file => {
-    return readRun(JSON.parse(await file.text()));
-  }, loaded => { currentPolicy = loaded; }, loaded => {
+  watchFile(runInput, el('gem-run-status'), '.json', 'named model run file', async file => {
+    const packet = JSON.parse(await file.text());
+    const loaded = readRun(packet);
+    return { loaded, packet };
+  }, ({loaded, packet}) => {
+    if (workbook?.runs?.some(run => run.id === loaded.id)) throw Error('This name is already used by a workbook run.');
+    if (currentPolicy?.id === loaded.id) {
+      if (currentPolicy.sourceSha256 !== loaded.sourceSha256) throw Error('This name is already used by the loaded model run. Give the new run a unique name.');
+      return;
+    }
+    if (additionalRuns.some(run => run.id === loaded.id && run.sourceSha256 !== loaded.sourceSha256)) throw Error('Give the new run a unique name.');
+    if (!currentPolicy) currentPolicy = loaded;
+    else if (!additionalRuns.some(run => run.id === loaded.id)) additionalRuns = [...additionalRuns, loaded];
+    if (el('gem-remember-run').checked) {
+      savedPackets = [...savedPackets.filter(item => item.run !== packet.run), packet];
+      try { localStorage.setItem(localKey, JSON.stringify(savedPackets)); el('gem-forget-runs').hidden = false; } catch { el('gem-default-overview-status').textContent = 'Imported run is available now, but the browser could not remember it.'; }
+    }
+  }, ({loaded}) => {
     indicator.value = 'gdp';
     syncView('runs', loaded.id);
   });
+  function defaultStatus(message, retry = false) {
+    el('gem-default-status').textContent = message;
+    el('gem-default-overview-status').textContent = message;
+    el('gem-default-retry').hidden = !retry;
+    if (!runs().length && !workbook) el('pathway-empty').textContent = message;
+  }
+  async function loadDefault() {
+    if (defaultLoading || defaultLoaded) return;
+    defaultLoading = true;
+    defaultStatus('Loading configured GEM results…');
+    try {
+      const response = await fetch('/api/gem-default-run', { cache: 'no-store' });
+      if (response.status === 404) {
+        defaultStatus(currentPolicy ? 'Loaded model runs from this browser session. No hosted default is configured.' : 'No default run configured. Load a Reference mode workbook or a saved run in Data & Sources.');
+        return;
+      }
+      if (!response.ok) throw Error('Default dataset could not be loaded.');
+      const loaded = readRun(await response.json());
+      if (currentPolicy && currentPolicy.id !== loaded.id) additionalRuns = [currentPolicy, ...additionalRuns];
+      currentPolicy = loaded;
+      additionalRuns = additionalRuns.filter(item => item.id !== loaded.id);
+      defaultLoaded = true;
+      syncView('runs', currentPolicy.id);
+      publish();
+      defaultStatus('Loaded default: ' + loaded.id + ' · ' + loaded.source + ' · ' + loaded.gdp.length + ' reporting years.');
+    } catch {
+      defaultStatus('Could not load the default GEM run. Retry or upload a saved run in Data & Sources.', true);
+    } finally {
+      defaultLoading = false;
+    }
+  }
+  el('gem-default-retry').addEventListener('click', loadDefault);
+  el('gem-forget-runs').addEventListener('click', () => {
+    try { localStorage.removeItem(localKey); } catch { /* local storage may be disabled */ }
+    savedPackets = [];
+    el('gem-forget-runs').hidden = true;
+    el('gem-remember-run').checked = false;
+    el('gem-run-status').textContent = 'Browser copy removed. Currently loaded runs remain available in this session.';
+  });
+  try {
+    const stored = JSON.parse(localStorage.getItem(localKey) || '[]');
+    if (Array.isArray(stored)) {
+      for (const packet of stored) {
+        try {
+          const loaded = readRun(packet);
+          if (!runs().some(run => run.id === loaded.id)) {
+            savedPackets.push(packet);
+            if (!currentPolicy) currentPolicy = loaded; else additionalRuns.push(loaded);
+          }
+        } catch { /* corrupted or incompatible saved packet is ignored */ }
+      }
+      if (currentPolicy) {
+        el('gem-forget-runs').hidden = false;
+        el('gem-remember-run').checked = true;
+        syncView('runs', currentPolicy.id);
+        publish();
+      }
+    }
+  } catch { /* storage is optional */ }
+  loadDefault();
 })();
+

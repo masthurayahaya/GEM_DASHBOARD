@@ -103,6 +103,7 @@ nav button{line-height:1.25;min-height:48px}
   <div><h1>Green Economy Policy Dashboard</h1><p>Economic, social and environmental outcomes from Malaysia’s GEM datasets.</p></div>
   <div class="row"><button type="button" data-go="6">GEM data &amp; sources</button><button type="button" class="primary" data-go="7" data-gem-stage="focus">Analyse GEM results</button><button type="button" data-go="8">Compare scenarios</button></div>
  </div>
+ <p class="quiet" id="gem-default-overview-status" role="status">Loading configured GEM results…</p>
  <div class="policy-controls">
   <label for="policy-scenario">Scenario or reference series<select id="policy-scenario" disabled><option value="">No dataset loaded</option></select></label>
   <label for="policy-year">Reporting year<select id="policy-year" disabled><option value="">No years loaded</option></select></label>
@@ -197,10 +198,14 @@ nav button{line-height:1.25;min-height:48px}
  <div class="panel">
   <label for="gem-file">Reference mode workbook (.xlsx)</label>
   <input id="gem-file" type="file" accept=".xlsx">
-  <p class="quiet">Files are read in this browser session.</p>
+  <p class="quiet">The configured default is loaded automatically. Additional files are read in this browser session.</p>
   <p id="gem-status" role="status"></p>
-  <label for="gem-run-file">Current Policy model run (.json)</label>
+  <p id="gem-default-status" role="status">Loading configured GEM results…</p>
+  <button type="button" id="gem-default-retry" hidden>Retry default dataset</button>
+  <label for="gem-run-file">Add a named model run (.json)</label>
   <input id="gem-run-file" type="file" accept=".json,application/json">
+  <label class="gem-remember"><input id="gem-remember-run" type="checkbox"> Remember imported runs on this browser</label>
+  <button type="button" id="gem-forget-runs" hidden>Forget saved browser runs</button>
   <p id="gem-run-status" role="status"></p>
  </div>
  <div class="panel" id="gem-results" hidden>
@@ -232,7 +237,7 @@ nav button{line-height:1.25;min-height:48px}
 </section>
 <section id="gem-pathways" hidden>
  <div class="policy-heading"><div><h1>Compare alternative pathways</h1><p>Side-by-side economic, social and environmental outcomes from loaded GEM results.</p></div><div class="row"><button type="button" data-go="6">Load GEM results</button><button type="button" data-go="2">Personal or catalogue assessment</button></div></div>
- <div id="pathway-empty" class="panel" role="status">No GEM results loaded. Load a Reference mode workbook or saved model run to begin.</div>
+ <div id="pathway-empty" class="panel" role="status">Loading configured GEM results…</div>
  <div id="pathway-ready" hidden>
  <div class="pathway-filters">
   <fieldset><legend>Select series</legend><div id="pathway-options" class="pathway-options"></div></fieldset>

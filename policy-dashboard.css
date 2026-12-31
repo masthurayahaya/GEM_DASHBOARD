@@ -273,3 +273,5 @@ textarea,#gem-analysis-draft{background:#fff;border-color:#C8D4E1}
 @media print{body.gem-printing{background:white}}
 
 .pathway-source dt{font-weight:700;margin-top:7px}.pathway-source dd{margin:0;color:var(--policy-muted)}
+
+.gem-remember{display:flex;align-items:center;gap:8px;margin-bottom:8px}.gem-remember input{accent-color:#007F78;width:16px;height:16px}

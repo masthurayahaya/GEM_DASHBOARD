@@ -26,9 +26,10 @@ const GEM_POLICY_DASHBOARD = (() => {
   ];
   const keys = ['gdp', 'energy', 'forest', 'employment'];
 
-  function sources(workbook, currentPolicy) {
+  function sources(workbook, currentPolicy, additionalRuns = []) {
     const result = [];
     if (currentPolicy) result.push({ id: 'current-policy', name: currentPolicy.id, kind: 'run', data: currentPolicy });
+    for (const run of additionalRuns) result.push({ id: 'imported-run:' + run.id, name: run.id, kind: 'run', data: run });
     for (const run of workbook?.runs || []) result.push({ id: 'workbook-run:' + run.id, name: run.id, kind: 'run', data: run });
     if (workbook) result.push({ id: 'reference-workbook', name: 'Reference workbook series', kind: 'reference', data: workbook.reference });
     return result;
@@ -340,7 +341,7 @@ if (typeof document !== 'undefined') (() => {
   year.addEventListener('change', render);
   window.addEventListener('gem:datasets', event => {
     const previousSource = scenario.value;
-    available = sources(event.detail.workbook, event.detail.currentPolicy);
+    available = sources(event.detail.workbook, event.detail.currentPolicy, event.detail.additionalRuns);
     options(scenario, available.length ? available.map(item => [item.id, item.name]) : [['', 'No dataset loaded']]);
     scenario.disabled = !available.length;
     if (available.some(item => item.id === previousSource)) scenario.value = previousSource;
@@ -349,3 +350,4 @@ if (typeof document !== 'undefined') (() => {
   });
   setYears(NaN);
 })();
+

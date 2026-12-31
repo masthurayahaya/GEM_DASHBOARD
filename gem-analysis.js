@@ -90,7 +90,7 @@ function makeGemAnalysis(dashboard) {
       const jobs = dashboard.series(source, { key: 'jobs' });
       return jobs.baseline.length ? [{ id: 'saved-bau', name: 'BAU saved in Current Policy', points: jobs.baseline }] : [];
     }
-    return sources.filter(other => other.id !== source.id && other.id.startsWith('workbook-run:'));
+    return source.id.startsWith('workbook-run:') ? sources.filter(other => other.id !== source.id && other.id.startsWith('workbook-run:')) : [];
   }
 
   function sourceNotes(source) {
@@ -545,7 +545,7 @@ if (typeof document !== 'undefined') (() => {
     datasetRevision++;
     const previous = scenario.value;
     const hadCurrent = available.some(item => item.id === 'current-policy');
-    available = dashboard.sources(event.detail.workbook, event.detail.currentPolicy);
+    available = dashboard.sources(event.detail.workbook, event.detail.currentPolicy, event.detail.additionalRuns);
     options(scenario, available.length ? available.map(item => [item.id, item.name]) : [['', 'No dataset loaded']]);
     if (available.some(item => item.id === preferences.source)) scenario.value = preferences.source;
     else if (!hadCurrent && event.detail.currentPolicy) scenario.value = 'current-policy';

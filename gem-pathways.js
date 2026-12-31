@@ -5,10 +5,11 @@
 function makeGemPathways(dashboard, analysis) {
   const dimensions = ['Economic', 'Social', 'Environmental'];
   const stock = analysis.indicators.find(item => item.key === 'green-employment');
-  const rows = dashboard.indicators.flatMap(item => item.key === 'jobs' ? [item, stock] : [item]);
+  const difference = analysis.indicators.find(item => item.key === 'additional-employment');
+  const rows = dashboard.indicators.flatMap(item => item.key === 'jobs' ? [item, stock, difference] : [item]);
   const palette = ['#89939F', '#009E95', '#8247D5', '#3868A5', '#B16A32', '#387858'];
-  function sources(workbook, currentPolicy) {
-    const all = dashboard.sources(workbook, currentPolicy);
+  function sources(workbook, currentPolicy, additionalRuns = []) {
+    const all = dashboard.sources(workbook, currentPolicy, additionalRuns);
     const current = all.find(item => item.id === 'current-policy');
     const baseline = analysis.comparators(current, all).find(item => item.id === 'saved-bau');
     return [...all, ...(baseline ? [baseline] : [])].map((item, i) => ({
@@ -117,7 +118,8 @@ if (typeof document !== 'undefined') (() => {
   }
   function renderCharts(rows, current, activeFocus) {
     const container = el('pathway-charts'); container.replaceChildren();
-    const base = ['gdp','green-employment','energy'];
+    const stockAvailable = rows.find(row => row.indicator.key === 'green-employment')?.cells.some(cell => cell.point?.value != null);
+    const base = ['gdp',stockAvailable ? 'green-employment' : 'additional-employment','energy'];
     const preferred = [...new Set([...(activeFocus?.keys || []), ...base])];
     const featured = preferred.map(key => rows.find(row => row.indicator.key === key)).filter(Boolean).slice(0,3);
     for (const {indicator, cells} of featured) {
@@ -158,6 +160,11 @@ if (typeof document !== 'undefined') (() => {
     const insights = el('pathway-insight-body'); insights.replaceChildren();
     const comparisons = model.comparison(current,reference,reportingYear);
     if (!comparisons.length) insights.append(node('p','Select at least two series and a compatible reference to assess differences.'));
+    const differenceRow = rows.find(row => row.indicator.key === 'additional-employment');
+    for (const cell of differenceRow?.cells || []) {
+      if (cell.point?.value == null) continue;
+      insights.append(node('p',cell.source.name + ': ' + format(cell.point) + ' persons is the saved additional green employment versus embedded BAU, not gross jobs created or the total employment stock.'));
+    }
     for (const item of comparisons) {
       const p = node('p',''); p.append(node('strong',item.source.name + ' vs ' + item.reference.name + ': '));
       const changes = item.paired.map(row => row.indicator.name + ' ' + analysis.difference(row.delta) +
@@ -181,7 +188,7 @@ if (typeof document !== 'undefined') (() => {
   for (const input of [year,ref,focus]) input.addEventListener('change',render);
   window.addEventListener('gem:datasets', event => {
     const previous = new Set(available.map(source => source.id));
-    available = model.sources(event.detail.workbook,event.detail.currentPolicy);
+    available = model.sources(event.detail.workbook,event.detail.currentPolicy,event.detail.additionalRuns);
     checked = new Set(available.filter(source => checked.has(source.id) || !previous.has(source.id)).map(source => source.id));
     el('pathway-empty').hidden = available.length > 0; el('pathway-ready').hidden = !available.length;
     updateOptions(); refresh();
