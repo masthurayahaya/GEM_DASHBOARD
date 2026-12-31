@@ -275,3 +275,9 @@ textarea,#gem-analysis-draft{background:#fff;border-color:#C8D4E1}
 .pathway-source dt{font-weight:700;margin-top:7px}.pathway-source dd{margin:0;color:var(--policy-muted)}
 
 .gem-remember{display:flex;align-items:center;gap:8px;margin-bottom:8px}.gem-remember input{accent-color:#007F78;width:16px;height:16px}
+
+/* Trend axes: allow room for both endpoint labels and keep text readable on narrow layouts. */
+.policy-detail figure svg,.gem-analysis-trend svg{height:auto}
+.policy-axis-unit{font-weight:600}
+@media(max-width:960px){.policy-detail-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.policy-detail svg text,.gem-analysis-trend svg text{font-size:14px}.policy-detail svg .policy-axis-unit,.gem-analysis-trend svg .policy-axis-unit{font-size:12px}#gem-reference svg text{font-size:15px}}
