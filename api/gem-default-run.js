@@ -1,11 +1,14 @@
 'use strict';
 const { readRun } = require('../gem-reference');
 
-// The private seed is configured server-side for the protected preview branch.
-// Do not return it from production or put source observations in Git.
+// Server-only seeds for deployments protected by Vercel Authentication.
+// Production uses its own opt-in secret. Configure it only while All Deployments
+// protection is enabled; never commit source observations or expose development data.
 function defaultPacket(env) {
-  if (env.VERCEL_ENV !== 'preview' || !env.GEM_DEFAULT_RUN_JSON) return null;
-  const packet = JSON.parse(env.GEM_DEFAULT_RUN_JSON);
+  const json = env.VERCEL_ENV === 'preview' ? env.GEM_DEFAULT_RUN_JSON :
+    env.VERCEL_ENV === 'production' ? env.GEM_PROTECTED_PRODUCTION_RUN_JSON : null;
+  if (!json) return null;
+  const packet = JSON.parse(json);
   readRun(packet);
   return packet;
 }
