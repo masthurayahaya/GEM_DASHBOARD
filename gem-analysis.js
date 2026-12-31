@@ -296,7 +296,7 @@ if (typeof document !== 'undefined') (() => {
     if (!el('gem-analysis').hidden) {
       const nav = [...document.querySelectorAll('nav [data-go="7"]')];
       const selected = nav.includes(trigger) ? trigger :
-        nav.find(button => button.dataset.gemStage === (key === 'brief' ? 'brief' : 'results'));
+        nav.find(button => button.dataset.gemStage === key);
       for (const button of nav) {
         if (button === selected) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
@@ -563,3 +563,4 @@ if (typeof document !== 'undefined') (() => {
   showStage('focus');
   scopeChanged();
 })();
+
