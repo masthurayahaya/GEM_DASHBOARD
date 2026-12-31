@@ -362,7 +362,7 @@ if (typeof document !== 'undefined') (() => {
     if (!row) return;
     el('gem-analysis-trend-title').textContent = row.indicator.name;
     el('gem-analysis-trend-unit').textContent = row.indicator.unit;
-    el('gem-analysis-trend-chart').append(dashboard.chart(row.points, row.other, selectedYear(), true));
+    el('gem-analysis-trend-chart').append(dashboard.chart(row.points, row.other, selectedYear(), true, row.indicator.unit));
     el('gem-analysis-trend-baseline').hidden = !row.other.some(point => point.value !== null);
     el('gem-analysis-trend-projection').hidden = !row.points.some(point => point.type === 'Workbook projection');
     for (const [label, point] of [['Selected', row.actual], ['Comparator', row.reference]]) {
