@@ -74,3 +74,12 @@ test('summarises only paired values in the selected year and flags missing evide
     verified: [], withoutBaseline: [], withoutCurrent: [],
   });
 });
+
+
+test('trend axis keeps actual endpoints and readable calendar ticks', () => {
+  const { trendYearTicks } = require('../policy-dashboard');
+  assert.deepEqual(trendYearTicks(2001, 2051), [2001, 2010, 2020, 2030, 2040, 2051]);
+  assert.deepEqual(trendYearTicks(2029, 2030), [2029, 2030]);
+  assert.deepEqual(trendYearTicks(2030, 2030), [2030]);
+  assert.deepEqual(trendYearTicks(2020, 2025), [2020, 2021, 2022, 2023, 2024, 2025]);
+});
