@@ -3,8 +3,13 @@
 The dashboard attempts to load a validated annual run by calling
 `/api/gem-default-run` on startup. The hosting owner can set the server-only
 `GEM_DEFAULT_RUN_JSON` variable for the authentication-protected preview branch.
-This endpoint returns no results in production. Never commit private source
-observations or configure this variable for an unprotected deployment.
+Production additionally supports a separately scoped server-only
+`GEM_PROTECTED_PRODUCTION_RUN_JSON` variable, only when the project has Vercel
+Authentication set to All Deployments (including production domains).
+Without its dedicated environment variable, production returns no default
+results. Remove that variable and redeploy before any relaxation of project
+protection. Never commit private source observations or configure these variables
+for an unprotected deployment.
 
 On the **Data & Sources** page, load the Reference mode workbook and add annual
 run JSON files using their separate file inputs. Use **Named model runs** to see
