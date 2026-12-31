@@ -46,17 +46,19 @@
     const upper = high + padding;
     const first = points[0].year;
     const last = points.at(-1).year;
-    const x = year => first === last ? 394 : 92 + 604 * (year - first) / (last - first);
+    const left = Math.max(92, ...[lower, upper, (lower + upper) / 2].map(value => format.format(value).length * 9 + 14));
+    const right = 680;
+    const x = year => first === last ? (left + right) / 2 : left + (right - left) * (year - first) / (last - first);
     const y = value => 198 - 176 * (value - lower) / (upper - lower);
     for (const level of [upper, (upper + lower) / 2, lower]) {
-      add('line', { x1: 92, x2: 696, y1: y(level), y2: y(level), stroke: '#d4e0d8' });
-      add('text', { x: 84, y: y(level) + 4, 'text-anchor': 'end' }, format.format(level));
+      add('line', { x1: left, x2: right, y1: y(level), y2: y(level), stroke: '#d4e0d8' });
+      add('text', { x: left - 8, y: y(level) + 4, 'text-anchor': 'end' }, format.format(level));
     }
-    for (const year of new Set([first, Math.round((first + last) / 2), last])) {
+    for (const year of GEM_POLICY_DASHBOARD.trendYearTicks(first, last)) {
       add('text', { x: x(year), y: 222, 'text-anchor': 'middle' }, year);
     }
     if (showBauLine) {
-      add('line', { x1: 92, x2: 696, y1: y(0), y2: y(0), stroke: '#685477', 'stroke-dasharray': '4 3' });
+      add('line', { x1: left, x2: right, y1: y(0), y2: y(0), stroke: '#685477', 'stroke-dasharray': '4 3' });
     }
     let previous;
     for (const point of points) {
