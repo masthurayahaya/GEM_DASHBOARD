@@ -96,7 +96,21 @@ const GEM_POLICY_DASHBOARD = (() => {
     };
   }
 
-  return { indicators, sources, years, series, compare, detailFor, comparisonRows, insightFor };
+  // Keep real year endpoints and choose readable, calendar-aligned intermediate ticks.
+  function trendYearTicks(first, last) {
+    if (first === last) return [first];
+    const span = last - first;
+    const target = span / 5;
+    const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, target)));
+    const step = [1, 2, 5, 10].map(value => value * magnitude).find(value => value >= target);
+    const ticks = [first];
+    for (let year = Math.ceil(first / step) * step; year < last; year += step) {
+      if (year - first >= step * 0.6 && last - year >= step * 0.6) ticks.push(year);
+    }
+    return [...ticks, last];
+  }
+
+  return { indicators, sources, years, series, compare, detailFor, comparisonRows, insightFor, trendYearTicks };
 })();
 
 if (typeof module !== 'undefined') module.exports = GEM_POLICY_DASHBOARD;
@@ -120,7 +134,7 @@ if (typeof document !== 'undefined') (() => {
     return [input.file, coordinate, input.modelVariable].join(' · ');
   }
 
-  function chart(points, baseline, selectedYear, large) {
+  function chart(points, baseline, selectedYear, large, unit = '') {
     const drawable = [...points, ...baseline].filter(point => point.value !== null);
     if (!drawable.length) return node('span', 'No trend data', 'policy-empty-trend');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -132,9 +146,16 @@ if (typeof document !== 'undefined') (() => {
     const last = Math.max(...drawable.map(point => point.year));
     const low = Math.min(...drawable.map(point => point.value));
     const high = Math.max(...drawable.map(point => point.value));
-    const pad = large ? 54 : 4;
-    const x = value => first === last ? width / 2 : pad + (width - pad - 10) * (value - first) / (last - first);
-    const y = value => high === low ? height / 2 : height - (large ? 27 : 4) - (height - (large ? 46 : 8)) * (value - low) / (high - low);
+    const levels = [...new Set([high, (high + low) / 2, low])];
+    const left = large ? Math.max(66, ...levels.map(value => format.format(value).length * 9 + 14)) : 4;
+    const right = width - (large ? 35 : 10);
+    const padding = large ? (high - low || Math.abs(high) || 1) * 0.07 : 0;
+    const lower = low - padding;
+    const upper = high + padding;
+    const top = large ? 24 : 4;
+    const bottom = height - (large ? 32 : 4);
+    const x = value => first === last ? (left + right) / 2 : left + (right - left) * (value - first) / (last - first);
+    const y = value => upper === lower ? (top + bottom) / 2 : bottom - (bottom - top) * (value - lower) / (upper - lower);
     function mark(tag, attrs, label) {
       const item = document.createElementNS(svg.namespaceURI, tag);
       Object.entries(attrs).forEach(([key, value]) => item.setAttribute(key, value));
@@ -142,12 +163,13 @@ if (typeof document !== 'undefined') (() => {
       svg.append(item);
     }
     if (large) {
-      for (const value of new Set([high, (high + low) / 2, low])) {
-        mark('line', { x1: pad, x2: width - 10, y1: y(value), y2: y(value), class: 'policy-gridline' });
-        mark('text', { x: pad - 7, y: y(value) + 3, 'text-anchor': 'end' }, format.format(value));
+      if (unit) mark('text', { x: left, y: 12, class: 'policy-axis-unit' }, unit);
+      for (const value of levels) {
+        mark('line', { x1: left, x2: right, y1: y(value), y2: y(value), class: 'policy-gridline' });
+        mark('text', { x: left - 7, y: y(value) + 3, 'text-anchor': 'end' }, format.format(value));
       }
-      for (const tick of new Set([first, Math.round((first + last) / 2), last])) {
-        mark('text', { x: x(tick), y: height - 7, 'text-anchor': 'middle' }, tick);
+      for (const tick of GEM_POLICY_DASHBOARD.trendYearTicks(first, last)) {
+        mark('text', { x: x(tick), y: height - 8, 'text-anchor': 'middle' }, tick);
       }
     }
     for (const [values, style] of [[baseline, 'baseline'], [points, 'selected']]) {
@@ -208,7 +230,7 @@ if (typeof document !== 'undefined') (() => {
     el('policy-detail-title').textContent = view.related || indicator.name;
     el('policy-definition').textContent = indicator.definition;
     el('policy-detail-unit').textContent = view.related ? view.unit + ' · related model evidence' : view.unit;
-    el('policy-detail-chart').replaceChildren(chart(view.points, view.baseline, selectedYear, true));
+    el('policy-detail-chart').replaceChildren(chart(view.points, view.baseline, selectedYear, true, view.unit));
     el('policy-detail-gap').textContent = view.related ? indicator.gap :
       !view.points.length ? indicator.gap || (source ? 'This series has no values for the indicator.' :
         'Load a GEM dataset to see available results.') : '';
