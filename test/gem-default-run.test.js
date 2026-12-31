@@ -12,10 +12,14 @@ const fixture = {
   rows:[{year:2030,time:2030,realGdp:10,energyDemand:1,forest:2,additionalGreenEmployment:3},
         {year:2031,time:2031,realGdp:11,energyDemand:1,forest:2,additionalGreenEmployment:4}]
 };
-test('default API only uses configured preview results and validates through the original reader', () => {
+test('default API requires environment-specific protected results and validates through the original reader', () => {
   const payload = JSON.stringify(fixture);
   assert.equal(defaultPacket({VERCEL_ENV:'production',GEM_DEFAULT_RUN_JSON:payload}),null);
-  assert.equal(defaultPacket({VERCEL_ENV:'development',GEM_DEFAULT_RUN_JSON:payload}),null);
+  assert.deepEqual(defaultPacket({VERCEL_ENV:'production',GEM_PROTECTED_PRODUCTION_RUN_JSON:payload}),fixture);
+  assert.equal(defaultPacket({VERCEL_ENV:'preview',GEM_PROTECTED_PRODUCTION_RUN_JSON:payload}),null);
+  assert.equal(defaultPacket({VERCEL_ENV:'development',GEM_DEFAULT_RUN_JSON:payload,GEM_PROTECTED_PRODUCTION_RUN_JSON:payload}),null);
+  assert.equal(defaultPacket({VERCEL_ENV:'production'}),null);
+  assert.throws(()=>defaultPacket({VERCEL_ENV:'production',GEM_PROTECTED_PRODUCTION_RUN_JSON:'{}'}),/annual run JSON/);
   assert.equal(defaultPacket({VERCEL_ENV:'preview'}),null);
   assert.deepEqual(defaultPacket({VERCEL_ENV:'preview',GEM_DEFAULT_RUN_JSON:payload}),fixture);
   assert.throws(()=>defaultPacket({VERCEL_ENV:'preview',GEM_DEFAULT_RUN_JSON:'{}'}),/annual run JSON/);
