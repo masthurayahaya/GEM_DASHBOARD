@@ -90,7 +90,7 @@ function makeGemAnalysis(dashboard) {
       const jobs = dashboard.series(source, { key: 'jobs' });
       return jobs.baseline.length ? [{ id: 'saved-bau', name: 'BAU saved in Current Policy', points: jobs.baseline }] : [];
     }
-    return sources.filter(other => other.id !== source.id && other.id.startsWith('workbook-run:'));
+    return source.id.startsWith('workbook-run:') ? sources.filter(other => other.id !== source.id && other.id.startsWith('workbook-run:')) : [];
   }
 
   function sourceNotes(source) {
@@ -296,7 +296,7 @@ if (typeof document !== 'undefined') (() => {
     if (!el('gem-analysis').hidden) {
       const nav = [...document.querySelectorAll('nav [data-go="7"]')];
       const selected = nav.includes(trigger) ? trigger :
-        nav.find(button => button.dataset.gemStage === (key === 'brief' ? 'brief' : 'results'));
+        nav.find(button => button.dataset.gemStage === key);
       for (const button of nav) {
         if (button === selected) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
@@ -362,7 +362,7 @@ if (typeof document !== 'undefined') (() => {
     if (!row) return;
     el('gem-analysis-trend-title').textContent = row.indicator.name;
     el('gem-analysis-trend-unit').textContent = row.indicator.unit;
-    el('gem-analysis-trend-chart').append(dashboard.chart(row.points, row.other, selectedYear(), true));
+    el('gem-analysis-trend-chart').append(dashboard.chart(row.points, row.other, selectedYear(), true, row.indicator.unit));
     el('gem-analysis-trend-baseline').hidden = !row.other.some(point => point.value !== null);
     el('gem-analysis-trend-projection').hidden = !row.points.some(point => point.type === 'Workbook projection');
     for (const [label, point] of [['Selected', row.actual], ['Comparator', row.reference]]) {
@@ -545,7 +545,7 @@ if (typeof document !== 'undefined') (() => {
     datasetRevision++;
     const previous = scenario.value;
     const hadCurrent = available.some(item => item.id === 'current-policy');
-    available = dashboard.sources(event.detail.workbook, event.detail.currentPolicy);
+    available = dashboard.sources(event.detail.workbook, event.detail.currentPolicy, event.detail.additionalRuns);
     options(scenario, available.length ? available.map(item => [item.id, item.name]) : [['', 'No dataset loaded']]);
     if (available.some(item => item.id === preferences.source)) scenario.value = preferences.source;
     else if (!hadCurrent && event.detail.currentPolicy) scenario.value = 'current-policy';
@@ -563,3 +563,4 @@ if (typeof document !== 'undefined') (() => {
   showStage('focus');
   scopeChanged();
 })();
+

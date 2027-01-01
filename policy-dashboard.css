@@ -182,3 +182,102 @@ nav[aria-label="Toolkit modules"] button:focus-visible{outline-color:var(--polic
 }
 @media(max-width:720px){.gem-analysis-indicators{grid-template-columns:1fr}#gem-analysis .policy-controls{grid-template-columns:1fr 1fr}}
 @media(max-width:430px){#gem-analysis .policy-controls{grid-template-columns:1fr}}
+
+
+/* Shared compact policy analytics design system */
+:root{
+  --policy-navy:#102747;--policy-run:#009E95;--policy-bau:#89939F;--policy-bright:#57D9CC;
+  --policy-text:#102747;--policy-muted:#526176;--policy-line:#D8E0EA;
+  --policy-economic:#D7F1EF;--policy-social:#EDE5FA;--policy-environment:#DDF1E4;
+  --policy-shadow:0 1px 4px #10274709;
+  --ink:#102747;--line:#D8E0EA;--green:#007B74;--muted:#526176;
+  font-size:14px;
+}
+body{background:#F4F7FB;font-family:"DM Sans",system-ui,sans-serif;line-height:1.45}
+.toolkit-chrome{background:#102747;box-shadow:none;display:flex;align-items:center;flex-wrap:wrap;padding:0 18px;gap:0 12px}
+.toolkit-chrome header{flex:0 1 auto;padding:10px 0;gap:8px;margin:0;min-width:0}
+header .identity{gap:9px}header .mark{width:34px;height:34px;border-radius:9px;background:#62D9C9}
+header strong{font-size:1.08rem}header small{font-size:.72rem}
+header #dataset-label,header #policy-header-scope{max-width:230px;overflow-wrap:anywhere;font-size:.72rem}
+nav[aria-label="Toolkit modules"]{display:flex;align-items:center;flex:1 1 680px;justify-content:flex-end;flex-wrap:nowrap;overflow-x:auto;max-width:none;gap:3px;padding:6px 0;margin:0;scrollbar-width:thin}
+nav[aria-label="Toolkit modules"] button{white-space:nowrap;flex:0 0 auto;min-height:36px;padding:7px 9px;border-radius:5px;font-size:.85rem}
+main{max-width:1800px;padding:18px clamp(12px,1.6vw,26px) 36px}
+h1,.policy-heading h1{font:700 clamp(1.55rem,2.3vw,2.35rem)/1.17 "DM Sans",system-ui,sans-serif;color:var(--policy-navy);letter-spacing:-.025em;margin:0 0 5px}
+h2,h3{color:var(--policy-navy)}h2{font-size:1.12rem}h3{font-size:1rem}
+section>p.quiet{font-size:.9rem;max-width:none;margin-bottom:14px}
+.panel{border:1px solid var(--policy-line);border-radius:10px;background:white;box-shadow:var(--policy-shadow);padding:16px;margin:12px 0}
+.panel ul{color:var(--policy-text)}
+button,select,input,textarea{border-color:#C8D4E1;border-radius:6px;padding:8px 10px}
+button:hover{background:#E7F5F4;border-color:#8AC9C5}
+button.primary,#overview button.primary,#gem-analysis button.primary{background:#007F78;border-color:#007F78;color:white;box-shadow:none}
+button.primary:hover,#overview button.primary:hover,#gem-analysis button.primary:hover{background:#006D66}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline-color:#007F78}
+input[type=file]::file-selector-button{background:#DDF2F0;color:#005F59}
+textarea,#gem-analysis-draft{background:#fff;border-color:#C8D4E1}
+.subnav [aria-current],.bar[aria-pressed=true]{background:#E4F5F3;border-color:#009E95}
+.dataset-card,.impact-card,.finding,.evidence-records>div{background:#F4F7FB;border-color:var(--policy-line)}
+.evidence{background:#E9F5F4;border-color:#009E95}.evidence strong{color:#006C66}
+#filters label,#filters select{color:var(--policy-navy)}
+#bars svg,#gem-reference svg{background:#F4F7FB}
+.policy-heading{margin-bottom:14px;border-left:5px solid #009E95;padding-left:12px}
+.policy-controls{background:white;padding:10px 13px;gap:12px;margin-bottom:12px}
+.policy-card{min-height:125px;padding:9px 11px}.policy-number{font-size:1.42rem}
+.policy-group{background:#F4F7FB}.policy-card svg{height:25px}
+.gem-analysis-tabs{margin-bottom:10px}
+.gem-analysis-tabs button{padding:7px 10px}
+.pathway-filters{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(85px,.45fr) minmax(150px,.85fr) minmax(140px,.85fr);gap:12px;align-items:end;background:#fff;border:1px solid var(--policy-line);border-radius:9px;padding:10px 12px;margin-bottom:9px}
+.pathway-filters fieldset{border:0;margin:0;padding:0;min-width:0}
+.pathway-filters legend,.pathway-filters label{font-size:.81rem;font-weight:700;color:var(--policy-navy)}
+.pathway-filters select{width:100%;min-width:0;font-size:.85rem;background:white}
+.pathway-options{display:flex;gap:6px;flex-wrap:wrap}
+.pathway-choice{display:flex;align-items:center;gap:5px;background:#F4F7FB;border:1px solid var(--policy-line);border-radius:6px;padding:5px 8px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.pathway-choice:has(input:checked){background:color-mix(in srgb,var(--series) 12%,white);border-color:var(--series)}
+.pathway-choice input{accent-color:var(--series);width:15px;height:15px;flex:none;margin:0}
+.pathway-dot{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+#pathway-status{font-size:.79rem;margin:0 0 9px}
+.pathway-layout{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);gap:12px;align-items:stretch}
+.pathway-card{background:#fff;border:1px solid var(--policy-line);border-radius:9px;min-width:0;overflow:hidden;box-shadow:var(--policy-shadow)}
+.pathway-card>h2{margin:0;padding:11px 13px;border-bottom:1px solid var(--policy-line);font-size:1.03rem}
+#pathway-charts{padding:0 13px}
+.pathway-chart{display:grid;grid-template-columns:minmax(100px,.72fr) minmax(0,2fr);gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--policy-line)}
+.pathway-chart h3{margin:0;font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+.pathway-chart h3 small,.pathway-table-card th small{display:block;color:var(--policy-muted);font-size:.77rem;font-weight:400;margin-top:3px}
+.pathway-bars{display:grid;gap:5px;min-width:0}
+.pathway-bar-row{display:grid;grid-template-columns:minmax(70px,.85fr) minmax(40px,1.45fr) minmax(42px,auto);gap:6px;align-items:center;min-height:22px}
+.pathway-bar-name{font-size:.75rem;line-height:1.2;text-align:right;overflow-wrap:anywhere}
+.pathway-track{position:relative;height:18px;background:#EDF1F5;border-radius:3px}
+.pathway-fill{position:absolute;height:100%;top:0;border-radius:2px}
+.pathway-zero{position:absolute;height:100%;border-left:1px solid #102747;z-index:1}
+.pathway-track.unavailable{background:repeating-linear-gradient(135deg,#f1f4f7,#f1f4f7 5px,#e9eef3 5px,#e9eef3 6px)}
+.pathway-value{font-size:.79rem;text-align:left;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pathway-axis{text-align:right;color:var(--policy-muted);font-size:.71rem}
+.pathway-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:12px 13px;font-size:.76rem}
+.pathway-legend>span{display:flex;align-items:center;gap:5px}
+.pathway-table-wrap{overflow-x:auto;max-width:100%}
+#pathway-table{width:100%;border-collapse:collapse;min-width:350px;font-size:.85rem}
+#pathway-table th,#pathway-table td{padding:8px 10px;border-bottom:1px solid var(--policy-line);vertical-align:middle}
+#pathway-table thead th{background:#102747;color:#fff;min-width:92px;text-align:center;font-size:.8rem;line-height:1.3;overflow-wrap:anywhere}
+#pathway-table thead th:first-child{text-align:left;width:44%}
+#pathway-table tbody th{text-align:left;font-weight:600}
+#pathway-table td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;border-left:1px solid var(--policy-line)}
+#pathway-table .pathway-category th{padding:6px 10px;font-size:.92rem;font-weight:700;background:var(--policy-economic);color:var(--policy-economic-ink)}
+#pathway-table .pathway-category.social th{background:var(--policy-social);color:var(--policy-social-ink)}
+#pathway-table .pathway-category.environmental th{background:var(--policy-environment);color:var(--policy-environment-ink)}
+.pathway-note{font-size:.76rem;margin:0;padding:10px 12px}
+.pathway-insight{display:grid;grid-template-columns:minmax(140px,.22fr) minmax(0,1fr);gap:13px;margin-top:12px;background:#E8F0FA;border:1px solid #CFDDED;border-radius:9px;padding:9px}
+.pathway-insight h2{display:flex;align-items:center;background:#102747;border-radius:6px;color:white;margin:0;padding:12px;font-size:1rem}
+.pathway-insight p{margin:3px 0;font-size:.85rem;overflow-wrap:anywhere}
+.pathway-source{font-size:.83rem}.pathway-source summary{cursor:pointer;font-weight:700}.pathway-source p{margin:8px 0}
+@media(max-width:1050px){.toolkit-chrome{display:block}.toolkit-chrome nav[aria-label="Toolkit modules"]{justify-content:flex-start}.pathway-filters{grid-template-columns:1fr 1fr 1fr}.pathway-filters fieldset{grid-column:1/-1}.pathway-layout{grid-template-columns:1fr}.pathway-chart{grid-template-columns:minmax(120px,.6fr) minmax(0,2fr)}}
+@media(max-width:600px){.toolkit-chrome{padding-inline:12px}.pathway-filters{grid-template-columns:1fr 1fr}.pathway-filters label:last-child{grid-column:1/-1}.pathway-chart{grid-template-columns:1fr;gap:7px}.pathway-bar-row{grid-template-columns:minmax(70px,.85fr) minmax(40px,1.45fr) minmax(42px,auto)}.pathway-insight{grid-template-columns:1fr}.pathway-insight h2{padding:8px}.policy-card{min-height:112px}.panel{padding:12px}}
+@media print{body.gem-printing{background:white}}
+
+.pathway-source dt{font-weight:700;margin-top:7px}.pathway-source dd{margin:0;color:var(--policy-muted)}
+
+.gem-remember{display:flex;align-items:center;gap:8px;margin-bottom:8px}.gem-remember input{accent-color:#007F78;width:16px;height:16px}
+
+/* Trend axes: allow room for both endpoint labels and keep text readable on narrow layouts. */
+.policy-detail figure svg,.gem-analysis-trend svg{height:auto}
+.policy-axis-unit{font-weight:600}
+@media(max-width:960px){.policy-detail-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.policy-detail svg text,.gem-analysis-trend svg text{font-size:14px}.policy-detail svg .policy-axis-unit,.gem-analysis-trend svg .policy-axis-unit{font-size:12px}#gem-reference svg text{font-size:15px}}

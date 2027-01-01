@@ -85,12 +85,15 @@ nav button{line-height:1.25;min-height:48px}
 <div class="toolkit-chrome">
 <header><div class="identity"><span class="mark" aria-hidden="true">G</span><div><strong>GEM Dashboard</strong><small>Green Economy Policy Support Toolkit</small></div></div><span id="dataset-label">No dataset loaded</span><span id="policy-header-scope" hidden>No GEM source loaded</span></header>
 <nav aria-label="Toolkit modules">
-<button type="button" data-go="4">Overview &amp; Policy Explorer</button>
-<button type="button" data-go="7" data-gem-stage="results">Impact Assessment</button>
-<button type="button" data-go="7" data-gem-stage="results" data-gem-evidence>Trade-offs &amp; Evidence</button>
-<button type="button" data-go="7" data-gem-stage="brief">Policy Insights</button>
-<button type="button" data-go="0">Data &amp; Framework Management</button>
-<button type="button" data-go="6">GEM Reference &amp; Runs</button>
+<button type="button" data-go="4">Overview</button>
+<button type="button" data-go="7" data-gem-stage="scenarios">Scenarios</button>
+<button type="button" data-go="7" data-gem-stage="results">Results</button>
+<button type="button" data-go="8">Compare</button>
+<button type="button" data-go="7" data-gem-stage="indicators">Indicators</button>
+<button type="button" data-go="7" data-gem-stage="focus">Policy Focus</button>
+<button type="button" data-go="7" data-gem-stage="brief">Export</button>
+<button type="button" data-go="6">Data &amp; Sources</button>
+<button type="button" data-go="0">Data Management</button>
 </nav>
 </div>
 <main>
@@ -98,8 +101,9 @@ nav button{line-height:1.25;min-height:48px}
 <section id="overview">
  <div class="policy-heading">
   <div><h1>Green Economy Policy Dashboard</h1><p>Economic, social and environmental outcomes from Malaysia’s GEM datasets.</p></div>
-  <div class="row"><button type="button" data-go="6">GEM data &amp; sources</button><button type="button" class="primary" data-go="7" data-gem-stage="focus">Analyse GEM results</button></div>
+  <div class="row"><button type="button" data-go="6">GEM data &amp; sources</button><button type="button" class="primary" data-go="7" data-gem-stage="focus">Analyse GEM results</button><button type="button" data-go="8">Compare scenarios</button></div>
  </div>
+ <p class="quiet" id="gem-default-overview-status" role="status">Loading configured GEM results…</p>
  <div class="policy-controls">
   <label for="policy-scenario">Scenario or reference series<select id="policy-scenario" disabled><option value="">No dataset loaded</option></select></label>
   <label for="policy-year">Reporting year<select id="policy-year" disabled><option value="">No years loaded</option></select></label>
@@ -194,10 +198,14 @@ nav button{line-height:1.25;min-height:48px}
  <div class="panel">
   <label for="gem-file">Reference mode workbook (.xlsx)</label>
   <input id="gem-file" type="file" accept=".xlsx">
-  <p class="quiet">Files are read in this browser session.</p>
+  <p class="quiet">The configured default is loaded automatically. Additional files are read in this browser session.</p>
   <p id="gem-status" role="status"></p>
-  <label for="gem-run-file">Current Policy model run (.json)</label>
+  <p id="gem-default-status" role="status">Loading configured GEM results…</p>
+  <button type="button" id="gem-default-retry" hidden>Retry default dataset</button>
+  <label for="gem-run-file">Add a named model run (.json)</label>
   <input id="gem-run-file" type="file" accept=".json,application/json">
+  <label class="gem-remember"><input id="gem-remember-run" type="checkbox"> Remember imported runs on this browser</label>
+  <button type="button" id="gem-forget-runs" hidden>Forget saved browser runs</button>
   <p id="gem-run-status" role="status"></p>
  </div>
  <div class="panel" id="gem-results" hidden>
@@ -225,6 +233,25 @@ nav button{line-height:1.25;min-height:48px}
     <tbody id="gem-rows"></tbody>
    </table></div>
   </details>
+ </div>
+</section>
+<section id="gem-pathways" hidden>
+ <div class="policy-heading"><div><h1>Compare alternative pathways</h1><p>Side-by-side economic, social and environmental outcomes from loaded GEM results.</p></div><div class="row"><button type="button" data-go="6">Load GEM results</button><button type="button" data-go="2">Personal or catalogue assessment</button></div></div>
+ <div id="pathway-empty" class="panel" role="status">Loading configured GEM results…</div>
+ <div id="pathway-ready" hidden>
+ <div class="pathway-filters">
+  <fieldset><legend>Select series</legend><div id="pathway-options" class="pathway-options"></div></fieldset>
+  <label>Year<select id="pathway-year"></select></label>
+  <label>Reference<select id="pathway-reference"></select></label>
+  <label>Policy focus<select id="pathway-focus"></select></label>
+ </div>
+ <p id="pathway-status" class="quiet" role="status"></p>
+ <div class="pathway-layout">
+  <section class="pathway-card" aria-labelledby="pathway-chart-title"><h2 id="pathway-chart-title">Selected outcomes</h2><div id="pathway-charts"></div><div id="pathway-legend" class="pathway-legend"></div></section>
+  <section class="pathway-card pathway-table-card" aria-labelledby="pathway-table-title"><h2 id="pathway-table-title">Indicator comparison</h2><div class="pathway-table-wrap" tabindex="0" role="region" aria-label="Indicator comparison table"><table id="pathway-table"></table></div><p class="quiet pathway-note">— = unavailable. Employment stock is not gross jobs created. Values retain their original model units.</p></section>
+ </div>
+ <section class="pathway-insight" aria-labelledby="pathway-insight-title"><h2 id="pathway-insight-title">Trade-off insight</h2><div id="pathway-insight-body" aria-live="polite"></div></section>
+ <details class="panel pathway-source"><summary>Sources and comparison limitations</summary><div id="pathway-sources"></div></details>
  </div>
 </section>
 <section id="gem-analysis" hidden>
@@ -319,7 +346,7 @@ nav button{line-height:1.25;min-height:48px}
 <script>
 'use strict';
 const el = id => document.getElementById(id);
-const pages = ['import','mapping','compare','summary','overview','evidence-page','gem-reference','gem-analysis'];
+const pages = ['import','mapping','compare','summary','overview','evidence-page','gem-reference','gem-analysis','gem-pathways'];
 let catalogue = [];
 const fmt = new Intl.NumberFormat('en-MY',{maximumFractionDigits:4});
 const signed = new Intl.NumberFormat('en-MY',{signDisplay:'exceptZero',maximumFractionDigits:4});
@@ -334,11 +361,11 @@ function node(tag, text, className) {
 function error(message='') { el('error').textContent=message; }
 function openPage(index, focus=true) {
  error();
- el('dataset-label').hidden=index===4||index===7;
+ el('dataset-label').hidden=index===4||index===7||index===8;
  el('policy-header-scope').hidden=index!==4;
  for(const [i,id] of pages.entries()) el(id).hidden=i!==index;
  for(const button of document.querySelectorAll('nav [data-go]')) {
-  if(Number(button.dataset.go)===(index===1?0:index)) button.setAttribute('aria-current','page');
+  if(index===3 ? button.dataset.gemStage==="brief" : index===7 ? button.dataset.gemStage==="results" : Number(button.dataset.go)===(index===1?0:index===2||index===5?8:index)) button.setAttribute('aria-current','page');
   else button.removeAttribute('aria-current');
  }
  if(focus) {
@@ -541,4 +568,5 @@ for(const button of document.querySelectorAll('[data-go]')) button.addEventListe
 });
 openPage(4,false);
 </script><script src="/impact.js" defer></script><script src="/catalogue.js" defer></script>
-<script src="/gem-reference.js" defer></script><script src="/policy-dashboard.js" defer></script><script src="/gem-brief-print.js" defer></script><script src="/gem-analysis.js" defer></script><script src="/gem-reference-view.js" defer></script></html>
+<script src="/gem-reference.js" defer></script><script src="/policy-dashboard.js" defer></script><script src="/gem-brief-print.js" defer></script><script src="/gem-analysis.js" defer></script><script src="/gem-pathways.js" defer></script><script src="/gem-reference-view.js" defer></script></html>
+

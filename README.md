@@ -1,9 +1,22 @@
 # Green Economy Policy Support Toolkit
 
-On the **GEM Reference & Runs** page, load the Reference mode workbook and the
-Current Policy annual run JSON using their separate file inputs. Either file
-can be loaded on its own. Use **Named model runs** to see the Current Policy
-series. Both files are read in the browser session.
+The dashboard attempts to load a validated annual run by calling
+`/api/gem-default-run` on startup. The hosting owner can set the server-only
+`GEM_DEFAULT_RUN_JSON` variable for the authentication-protected preview branch.
+Production additionally supports a separately scoped server-only
+`GEM_PROTECTED_PRODUCTION_RUN_JSON` variable, only when the project has Vercel
+Authentication set to All Deployments (including production domains).
+Without its dedicated environment variable, production returns no default
+results. Remove that variable and redeploy before any relaxation of project
+protection. Never commit private source observations or configure these variables
+for an unprotected deployment.
+
+On the **Data & Sources** page, load the Reference mode workbook and add annual
+run JSON files using their separate file inputs. Use **Named model runs** to see
+the model series. Additional named runs coexist with the default; only supported
+source-compatible pairs produce relative comparisons. Imported run packets are
+session-only unless the user explicitly checks **Remember imported runs on this
+browser**. Use **Forget saved browser runs** to remove persisted copies.
 The Current Policy run includes Additional Green Employment vs BAU when the
 saved run file supplies that series. It represents a difference in employment
 at the same reporting time.
@@ -59,3 +72,4 @@ The MVP helps Malaysian policy officers compare existing Green Economy Model (GE
 - [Phase 5 regression fixture](demo/phase-5-demonstration.csv)
 
 Run `npm install` and `npm test` with the Node version configured in Vercel. Officer testing uses explicitly configured non-production Neon credentials. The GEM workbook and saved-run viewer can be used without an officer account.
+
